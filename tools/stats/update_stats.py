@@ -8,11 +8,16 @@
 
 Needs: pip install uharfbuzz fonttools      Test without network: PM_FORCE_STATS=15000,1000 python tools/stats/update_stats.py
 """
-import json, math, os, re, sys, urllib.request
+import json, math, os, re, sys, urllib.parse, urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
-import uharfbuzz as hb
-from fontTools.pens.svgPathPen import SVGPathPen
+try:
+    import uharfbuzz as hb
+    from fontTools.pens.svgPathPen import SVGPathPen
+    HAS_FONT_LIBS = True
+except ImportError:
+    hb = SVGPathPen = None
+    HAS_FONT_LIBS = False
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
@@ -154,7 +159,16 @@ def repo_stats(repo):
     try:
         version = json.loads(http(f'https://api.github.com/repos/{repo}/releases/latest', headers)).get('tag_name')
     except Exception as e:
-        print('latest release failed:', e)
+        print('latest release API failed, falling back to redirect:', e)
+        try:
+            req = urllib.request.Request(f'https://github.com/{repo}/releases/latest',
+                                         headers={'User-Agent': 'pixelmusic-stats/1.0'})
+            with urllib.request.urlopen(req, timeout=25) as r:
+                m = re.search(r'/releases/tag/([^/?#]+)', r.geturl())
+                if m:
+                    version = urllib.parse.unquote(m.group(1))
+        except Exception as e2:
+            print('latest release fallback failed:', e2)
     return stars, version
 
 
@@ -238,7 +252,13 @@ class Font:
         return f'<g fill="{fill}">{"".join(out)}</g>'
 
 
-FN, FL = Font(HERE / 'gflex-xbold.ttf'), Font(HERE / 'gflex-semi.ttf')
+FN = FL = None
+
+
+def _ensure_fonts():
+    global FN, FL
+    if FN is None or FL is None:
+        FN, FL = Font(HERE / 'gflex-xbold.ttf'), Font(HERE / 'gflex-semi.ttf')
 
 
 def rr(x, y, w, h, r):
@@ -271,6 +291,10 @@ def pill(x, y, spec, num, h=50):
 
 
 def update_banners(labels):
+    if not HAS_FONT_LIBS:
+        print('skip banners: uharfbuzz/fonttools not installed')
+        return [], 0
+    _ensure_fonts()
     x0, y0 = CFG['origin']; x = x0; body = ''
     for spec in CFG['stats']:
         s, w = pill(x, y0, spec, labels[spec['key']]); body += s; x += w + 10
@@ -310,15 +334,18 @@ def main():
         try: assets, published = release_assets(CFG['github_repo'], version)
         except Exception as e: print('release assets failed, keeping last value:', e)
         try:
-            apk = f'https://github.com/{CFG["github_repo"]}/releases/download/{version}/app-universal-release.apk'
+            apk = next((a['url'] for a in assets if a.get('arch') == 'universal' and a.get('url')), None)
+            if not apk:
+                apk = f'https://github.com/{CFG["github_repo"]}/releases/download/{version}/app-universal-release.apk'
             version_code, _vn = apk_version(apk)
         except Exception as e: print('APK version code failed, keeping last value:', e)
     downloads = max(floor_n(dl or 0), CFG['downloads_min'], prev.get('downloads', 0))
     community = max(floor_n(com or 0), CFG['community_min'], prev.get('community', 0))
     moved = (downloads, community) != (prev.get('downloads'), prev.get('community'))
+    version_changed = bool(version and version != prev.get('version_label'))
     today = datetime.now(timezone.utc).strftime('%Y-%m-%d')
     out = {'downloads': downloads, 'community': community, 'downloads_label': label(downloads), 'community_label': label(community),
-           'updated': today if moved else prev.get('updated', today)}
+           'updated': today if (moved or version_changed) else prev.get('updated', today)}
     if stars is not None: out['stars_label'] = f'{stars:,}'   # exact count reads better than a floored 300+
     if version: out['version_label'] = version
     if version_code: out['version_code'] = version_code
