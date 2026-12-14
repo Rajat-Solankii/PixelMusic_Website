@@ -211,13 +211,28 @@
     });
   }
 
+  // Match each grid span to its card, including after font loading or a resize.
+  var cardSizes;
+  function packArchive(){
+    if (!window.ResizeObserver) return;
+    cardSizes = new ResizeObserver(function(entries){
+      entries.forEach(function(entry){
+        var height = entry.borderBoxSize?.[0]?.blockSize || entry.target.offsetHeight;
+        entry.target.style.gridRowEnd = 'span ' + Math.ceil((height + 14) / 4);
+      });
+    });
+    archive.classList.add('packed');
+  }
+
   async function showArchive(){
     var summary = byId('bd-summary'), retry = byId('bd-retry');
     byId('bd-title').textContent = 'All wishes for ' + member.name;
     document.title = byId('bd-title').textContent + ' · PixelMusic';
     byId('bd-back').href = (forced ? '/?birthday' : '/') + '#wishes';
     retry.hidden = true;
+    if (cardSizes) cardSizes.disconnect();
     archive.textContent = '';
+    packArchive();
     summary.textContent = 'Loading wishes…';
     var offset = 0, seen = new Set();
     try {
@@ -227,7 +242,9 @@
         batch.wishes.forEach(function(w){
           if (seen.has(w.id)) return;
           seen.add(w.id);
-          archive.appendChild(card(w));
+          var item = card(w);
+          archive.appendChild(item);
+          if (cardSizes) cardSizes.observe(item);
         });
         offset += batch.wishes.length;
       } while (batch.wishes.length && offset < batch.count);
