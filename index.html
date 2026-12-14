@@ -261,9 +261,7 @@ details p{padding:0 0 22px;color:var(--on-sv)}
 .support{background:var(--pc);color:var(--on-pc);border-radius:48px;padding:clamp(28px,5vw,56px);display:grid;grid-template-columns:1.2fr 1fr;gap:32px;align-items:center}
 .support h2{margin-bottom:12px}.support p{opacity:.9}
 #supporters{padding-top:12px}
-.supporter-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:28px}
-.supporter-heading .head{margin-bottom:0}
-#supporter-order{font:inherit;font-size:.94rem;font-weight:650;background:var(--sc-high);color:var(--on-bg);border:0;border-radius:28px;padding:12px 16px;max-width:100%}
+#supporters .head{margin-bottom:28px}
 .supporter-list{display:flex;flex-wrap:wrap;gap:12px;list-style:none;padding:0}
 .supporter-list li{flex:1 1 255px;min-width:0;display:flex;align-items:center;gap:12px;padding:16px;background:var(--sc);border-radius:24px;overflow-wrap:anywhere}
 .supporter-list .initial{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:16px;background:var(--ac);color:var(--on-ac);font-weight:800}
@@ -415,11 +413,8 @@ td:nth-child(3){grid-column:1/-1;color:var(--on-sv);font-size:.97rem;line-height
 <p style="margin-top:20px;display:flex;gap:10px;flex-wrap:wrap"><a class="btn filled" href="https://ko-fi.com/H2K222J1ME"><svg class="ic" aria-hidden="true" focusable="false"><use href="#b-kofi"/></svg>Support on Ko-fi</a><a class="btn tonal" href="https://buymeacoffee.com/ianshulyadav" target="_blank" rel="noopener"><span aria-hidden="true">☕</span> Buy Me a Coffee</a></p></div>
 <div class="upi"><small>Donate with UPI</small><code id="upi">anshulyadavv@fam</code><button class="btn tonal" id="copy" type="button"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-content_copy"/></svg><span>Copy UPI ID</span></button></div></div></section>
 <section id="supporters" class="wrap" aria-labelledby="h-supporters">
-<div class="supporter-heading"><div class="head"><h2 id="h-supporters">Our supporters</h2>
+<div class="head"><h2 id="h-supporters">Our supporters</h2>
 <p>Thank you for helping keep PixelMusic free and ad-free.</p></div>
-<select id="supporter-order" aria-label="Sort by donation amount" title="Sorted using approximate exchange rates" hidden>
-<option value="desc">Highest first</option><option value="asc">Lowest first</option>
-</select></div>
 <ul id="supporter-list" class="supporter-list"></ul>
 <p id="supporter-status" role="status">Loading supporters…</p>
 <button type="button" class="btn tonal" id="supporter-more" aria-expanded="false" aria-controls="supporter-list" hidden>Show all supporters</button>
@@ -506,7 +501,7 @@ function gh(path,ttl,readRaw){var ck='pm:'+path,c=null;
   return node;
  }
  gh(path,TTL,parseSupporters).then(function(result){
-  var order=$('supporter-order'),cards=[];
+  var cards=[];
   // Approximate INR weights for ranking only. Keep original amounts on the cards.
   var rates={INR:1,USD:90,EUR:105,GBP:120,CAD:65,AUD:60,JPY:0.58};
   result.d.supporters.forEach(function(person){
@@ -520,27 +515,22 @@ function gh(path,ttl,readRaw){var ck='pm:'+path,c=null;
    add(info,'b',name);
    var currency=person.currency||'INR';
    if(Number.isFinite(person.amount)&&typeof currency==='string'&&/^[A-Z]{3}$/.test(currency)){
-    add(info,'small',person.amount.toLocaleString(undefined,{maximumFractionDigits:3})+' '+currency);
+    add(info,'small',person.amount.toLocaleString('en-US',{
+     style:'currency',currency:currency,minimumFractionDigits:0,maximumFractionDigits:3
+    }));
    }
    if(typeof person.message==='string'&&person.message.trim())add(info,'p',person.message.trim());
    var value=Number.isFinite(person.amount)?person.amount*rates[currency]:NaN;
    cards.push({item:item,value:value});
   });
-  function sortCards(){
-   var direction=order.value==='asc'?1:-1;
-   var expanded=more.getAttribute('aria-expanded')==='true';
-   cards.sort(function(a,b){
-    if(!Number.isFinite(a.value)||!Number.isFinite(b.value))return Number.isFinite(b.value)-Number.isFinite(a.value);
-    return direction*(a.value-b.value);
-   });
-   cards.forEach(function(card,i){
-    card.item.hidden=!expanded&&i>=8;
-    list.appendChild(card.item);
-   });
-  }
-  order.hidden=cards.length<2;
-  order.onchange=sortCards;
-  sortCards();
+  cards.sort(function(a,b){
+   if(!Number.isFinite(a.value)||!Number.isFinite(b.value))return Number.isFinite(b.value)-Number.isFinite(a.value);
+   return b.value-a.value;
+  });
+  cards.forEach(function(card,i){
+   card.item.hidden=i>=8;
+   list.appendChild(card.item);
+  });
   status.textContent=!list.children.length?'No supporters listed yet.':result.stale?'Showing the last saved list.':'';
   status.hidden=!status.textContent;
   more.hidden=list.children.length<=8;
