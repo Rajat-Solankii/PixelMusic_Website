@@ -16,15 +16,16 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:500 1rem/1.5 "Google Sans Flex",system-ui,sans-serif}
 main{--gutter:clamp(16px,4vw,32px);max-width:1180px;margin:auto;padding:24px var(--gutter) 52px}
 nav{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;font-weight:800}
+nav img{display:none}
 @media(max-width:1024px){
-main{padding-top:0}
-nav{position:sticky;top:0;z-index:10;margin-inline:calc(-1 * var(--gutter));padding:calc(12px + env(safe-area-inset-top,0px)) var(--gutter) 12px;background:var(--bg)}
-@supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
-nav{background:rgba(255,247,250,.72);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
-:root[data-theme=dark] nav{background:rgba(17,13,17,.72)}
-nav a:not(:hover){background:transparent}
+main{--bar-top:calc(12px + env(safe-area-inset-top,0px));padding-top:var(--bar-top)}
+nav{position:sticky;top:var(--bar-top);z-index:10;background:#f1e5ee;border-radius:999px;padding:8px 8px 8px 12px;gap:8px}
+:root[data-theme=dark] nav{background:#241e24}
+nav span{order:-1;display:flex;align-items:center;gap:8px}
+nav img{display:block;border-radius:12px}
+#bd-back{padding:11px 14px;font-size:.9rem;border:0;border-radius:999px;background:var(--p);color:var(--bg)}
 }
-}
+@media(max-width:350px){nav img{display:none}}
 a,button{font:inherit;color:var(--p);background:var(--bg);padding:10px 18px;border:1px solid;border-radius:24px;text-decoration:none;cursor:pointer}
 a:hover,button:hover{background:var(--p);color:var(--bg)}
 header{text-align:center;margin:36px auto 32px}
@@ -61,7 +62,7 @@ h1{font-size:clamp(2rem,5vw,3.6rem);line-height:1.1;overflow-wrap:anywhere;margi
 <canvas id="bd-confetti"></canvas>
 </div>
 <main>
-<nav><a id="bd-back" href="/#wishes">← Back to home</a><span>PixelMusic</span></nav>
+<nav><a id="bd-back" href="/#wishes">← Back to home</a><span><img src="/assets/site/icon-192.png" width="36" height="36" alt="">PixelMusic</span></nav>
 <header><div id="bd-cake"></div><h1 id="bd-title">Birthday wishes</h1>
 <p id="bd-summary" role="status">Loading wishes…</p>
 <button id="bd-retry" hidden>Retry</button></header>
