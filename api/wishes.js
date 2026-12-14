@@ -49,7 +49,11 @@ const BLOCKED_WORDS = [
 const BLOCKED_RE = new RegExp("(^|[^a-z])(" + BLOCKED_WORDS.join("|") + ")([^a-z]|$)", "i");
 const LINK_RE = /(https?:\/\/|www\.|\b[a-z0-9-]+\.(com|net|org|xyz|io|me|in|ru|top|link|click)\b)/i;
 
+const localStore = process.env.PM_LOCAL_DEV === "1" && !process.env.VERCEL
+  ? require("../tools/local-store") : null;
+
 async function redis(commands) {
+  if (localStore) return localStore(commands);
   const res = await fetch(REDIS_URL.replace(/\/$/, "") + "/pipeline", {
     method: "POST",
     headers: { Authorization: "Bearer " + REDIS_TOKEN, "Content-Type": "application/json" },
@@ -108,13 +112,16 @@ async function readBody(req) {
   return JSON.parse(Buffer.concat(chunks).toString("utf8") || "{}");
 }
 
-async function listWishes(limit) {
-  const [ids] = await redis([["ZREVRANGE", INDEX_KEY, "0", String(limit - 1)]]);
+// Keep the original index for Android clients and existing wishes.
+const memberIndex = id => id === "anshul" ? INDEX_KEY : PREFIX + "index:" + id;
+async function listWishes(limit, member = "anshul", offset = 0) {
+  const index = memberIndex(member);
+  const [ids] = await redis([["ZREVRANGE", index, String(offset), String(offset + limit - 1)]]);
   if (!ids || ids.length === 0) {
-    const [count] = await redis([["ZCARD", INDEX_KEY]]);
+    const [count] = await redis([["ZCARD", index]]);
     return { count: count || 0, wishes: [] };
   }
-  const [raw, count] = await redis([["MGET", ...ids.map(wishKey)], ["ZCARD", INDEX_KEY]]);
+  const [raw, count] = await redis([["MGET", ...ids.map(wishKey)], ["ZCARD", index]]);
   const wishes = raw
     .filter(Boolean)
     .map((s) => {
@@ -148,6 +155,10 @@ async function createWish(req, res) {
   if (BLOCKED_RE.test(message) || BLOCKED_RE.test(name)) return send(res, 422, { error: "not_kind" });
   if (LINK_RE.test(message) || LINK_RE.test(name)) return send(res, 422, { error: "no_links" });
 
+  const member = body.member || "anshul";
+  if (member !== "anshul" && !(await getMember(member))?.enabled) {
+    return send(res, 422, { error: "invalid_member" });
+  }
   const rlKey = PREFIX + "rl:" + hashIp(clientIp(req));
   const [hits] = await redis([["INCR", rlKey], ["EXPIRE", rlKey, "3600", "NX"]]);
   if (hits > RATE_LIMIT_PER_HOUR) return send(res, 429, { error: "slow_down" });
@@ -159,12 +170,13 @@ async function createWish(req, res) {
     name,
     message,
     platform,
+    member,
     appVersion: clean(body.appVersion, 32) || undefined,
     createdAt,
   };
   await redis([
     ["SET", wishKey(id), JSON.stringify(wish)],
-    ["ZADD", INDEX_KEY, String(createdAt), id],
+    ["ZADD", memberIndex(member), String(createdAt), id],
   ]);
   return send(res, 201, { wish: { id, name, message, platform, createdAt } });
 }
@@ -190,6 +202,8 @@ async function requireAdmin(req, res) {
 // Birthday mode, shared by the website and the Android app:
 //   mode "auto" = only on `date` (MM-DD, every year), "on" = now, "off" = never.
 const MODE_KEY = PREFIX + "mode";
+const BANNER_KEY = PREFIX + "bannerMessage";
+const MAX_BANNER = 500;
 const DATE_KEY = PREFIX + "date";
 const MODES = ["auto", "on", "off"];
 const DEFAULT_DATE = "12-14";
@@ -222,10 +236,26 @@ function readAnnouncements(raw) {
   }
 }
 
-async function readConfig() {
-  const [mode, date, ann] = await redis([["GET", MODE_KEY], ["GET", DATE_KEY], ["GET", ANNOUNCEMENTS_KEY]]);
+const MEMBERS_KEY = PREFIX + "members";
+async function getMember(id) {
+  if (typeof id !== "string" || !/^[a-f0-9]{16}$/.test(id)) return null;
+  const [raw] = await redis([["HGET", MEMBERS_KEY, id]]);
+  return raw ? JSON.parse(raw) : null;
+}
+
+function parseMembers(rows) {
+  return rows.map(row => JSON.parse(row)).sort((a, b) => a.date.localeCompare(b.date) || a.name.localeCompare(b.name));
+}
+
+async function readConfig(admin = false) {
+  const [mode, date, ann, rows, bannerMessage] = await redis([
+    ["GET", MODE_KEY], ["GET", DATE_KEY], ["GET", ANNOUNCEMENTS_KEY], ["HVALS", MEMBERS_KEY], ["GET", BANNER_KEY],
+  ]);
   const announcements = readAnnouncements(ann);
+  const members = parseMembers(rows);
   return {
+    bannerMessage: bannerMessage || "",
+    members: admin ? members : members.filter(m => m.enabled),
     mode: MODES.includes(mode) ? mode : "auto",
     date: validDate(date) ? date : DEFAULT_DATE,
     announcement: announcements[0] || null, // newest, kept for older app builds
@@ -234,6 +264,10 @@ async function readConfig() {
 }
 
 async function getConfig(req, res) {
+  if (req.query.admin) {
+    if ((await requireAdmin(req, res)) !== null) return;
+    return send(res, 200, await readConfig(true));
+  }
   const config = await readConfig();
   res.setHeader("Cache-Control", "public, max-age=0, s-maxage=15, stale-while-revalidate=30");
   return send(res, 200, config);
@@ -292,6 +326,14 @@ async function setConfig(req, res) {
     return send(res, 400, { error: "invalid_body" });
   }
   const commands = [];
+  for (const text of [body.bannerMessage, body.member?.bannerMessage]) {
+    if (text !== undefined && (typeof text !== "string" || text.length > MAX_BANNER)) {
+      return send(res, 400, { error: "invalid_banner_message" });
+    }
+  }
+  if (body.bannerMessage !== undefined) {
+    commands.push(["SET", BANNER_KEY, clean(body.bannerMessage, MAX_BANNER)]);
+  }
   if (body.mode !== undefined) {
     if (!MODES.includes(body.mode)) return send(res, 400, { error: "invalid_mode" });
     commands.push(["SET", MODE_KEY, body.mode]);
@@ -300,14 +342,26 @@ async function setConfig(req, res) {
     if (!validDate(body.date)) return send(res, 400, { error: "invalid_date" });
     commands.push(["SET", DATE_KEY, body.date]);
   }
+  if (body.member !== undefined) {
+    const m = body.member;
+    const name = m && typeof m.name === "string" && clean(m.name, MAX_NAME).replace(/\n/g, " ");
+    if (!name || m.name.length > MAX_NAME || typeof m.date !== "string" || !validDate(m.date)) {
+      return send(res, 400, { error: "invalid_member" });
+    }
+    const existing = m.id ? await getMember(m.id) : null;
+    const bannerMessage = clean(m.bannerMessage ?? existing?.bannerMessage, MAX_BANNER);
+    if (m.id && !existing) return send(res, 400, { error: "invalid_member" });
+    const id = m.id || crypto.randomBytes(8).toString("hex");
+    commands.push(["HSET", MEMBERS_KEY, id, JSON.stringify({ id, name, bannerMessage, date: m.date, enabled: m.enabled !== false })]);
+  }
   if (!commands.length) return send(res, 400, { error: "nothing_to_change" });
   await redis(commands);
-  return send(res, 200, await readConfig());
+  return send(res, 200, await readConfig(true));
 }
 
 async function adminList(req, res) {
   if ((await requireAdmin(req, res)) !== null) return;
-  const data = await listWishes(300);
+  const data = await listWishes(300, req.query.member);
   return send(res, 200, data);
 }
 
@@ -315,7 +369,9 @@ async function deleteWish(req, res) {
   if ((await requireAdmin(req, res)) !== null) return;
   const id = String((req.query && req.query.id) || "").trim();
   if (!/^[a-z0-9]{6,40}$/.test(id)) return send(res, 400, { error: "invalid_id" });
-  await redis([["ZREM", INDEX_KEY, id], ["DEL", wishKey(id)]]);
+  const [raw] = await redis([["GET", wishKey(id)]]);
+  const member = raw && JSON.parse(raw).member || "anshul";
+  await redis([["ZREM", memberIndex(member), id], ["DEL", wishKey(id)]]);
   return send(res, 200, { ok: true });
 }
 
@@ -329,7 +385,7 @@ module.exports = async function handler(req, res) {
     return res.end();
   }
 
-  if (!REDIS_URL || !REDIS_TOKEN) return send(res, 503, { error: "not_configured" });
+  if (!localStore && (!REDIS_URL || !REDIS_TOKEN)) return send(res, 503, { error: "not_configured" });
 
   try {
     const q = req.query || {};
@@ -337,10 +393,16 @@ module.exports = async function handler(req, res) {
     if (req.method === "PUT" && q.config) return await setConfig(req, res);
     if (req.method === "PUT" && q.announcement) return await publishAnnouncement(req, res);
     if (req.method === "DELETE" && q.announcement) return await deleteAnnouncement(req, res);
+    if (q.member !== undefined && !/^(anshul|[a-f0-9]{16})$/.test(String(q.member))) return send(res, 400, { error: "invalid_member" });
     if (req.method === "GET" && q.admin) return await adminList(req, res);
     if (req.method === "GET") {
       const limit = Math.min(Math.max(parseInt((req.query && req.query.limit) || "150", 10) || 150, 1), 300);
-      const data = await listWishes(limit);
+      if (q.member && q.member !== "anshul" && !(await getMember(q.member))?.enabled) {
+        return send(res, 404, { error: "invalid_member" });
+      }
+      const offset = Number(q.offset || 0);
+      if (!Number.isSafeInteger(offset) || offset < 0) return send(res, 400, { error: "invalid_offset" });
+      const data = await listWishes(limit, q.member, offset);
       res.setHeader("Cache-Control", "public, max-age=0, s-maxage=20, stale-while-revalidate=60");
       return send(res, 200, data);
     }

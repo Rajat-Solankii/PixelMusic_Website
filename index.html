@@ -259,6 +259,15 @@ details[open] summary::after{content:"\2013"}
 details p{padding:0 0 22px;color:var(--on-sv)}
 .support{background:var(--pc);color:var(--on-pc);border-radius:48px;padding:clamp(28px,5vw,56px);display:grid;grid-template-columns:1.2fr 1fr;gap:32px;align-items:center}
 .support h2{margin-bottom:12px}.support p{opacity:.9}
+#supporters{padding-top:12px}
+.supporter-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,255px),1fr));gap:12px;list-style:none;padding:0}
+.supporter-list li{display:flex;align-items:center;gap:12px;padding:16px;background:var(--sc);border-radius:24px;overflow-wrap:anywhere}
+.supporter-list .initial{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:16px;background:var(--ac);color:var(--on-ac);font-weight:800}
+.supporter-list b,.supporter-list small{display:block}
+.supporter-list small{color:var(--p);font-size:.9rem;font-weight:700;margin-top:3px}
+.supporter-list p,#supporter-status{color:var(--on-sv);font-size:.92rem;margin-top:6px}
+#supporter-more{margin-top:16px}
+#supporters [hidden]{display:none}
 .upi{background:var(--bg);color:var(--on-bg);border-radius:32px;padding:20px 22px;display:flex;flex-direction:column;gap:12px}
 .upi small{color:var(--on-sv);font-weight:600}.upi code{font:700 1.1rem/1.3 "Google Sans Flex",monospace;word-break:break-all}
 footer{background:var(--sc-low);margin-top:56px;padding:48px 0 40px;color:var(--on-sv);font-size:var(--fs-small)}
@@ -313,7 +322,7 @@ td:nth-child(3){grid-column:1/-1;color:var(--on-sv);font-size:.97rem;line-height
 </style>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "PixelMusic", "alternateName": ["Pixel Music", "PixelMusic app"], "applicationCategory": "MultimediaApplication", "applicationSubCategory": "Music player", "operatingSystem": "Android 11 or newer", "softwareRequirements": "Android 11 (API 30) or newer", "description": "PixelMusic (Pixel Music): free, ad-free Android music player with Hi-Res lossless FLAC, ALAC, OPUS and Dolby Atmos, YouTube Music, Telegram and synced lyrics.", "url": "https://ianshulyadav.github.io/PixelMusic/", "downloadUrl": "https://github.com/ianshulyadav/PixelMusic/releases", "installUrl": "https://github.com/ianshulyadav/PixelMusic/releases", "image": "https://ianshulyadav.github.io/PixelMusic/assets/social-preview.png", "screenshot": ["https://ianshulyadav.github.io/PixelMusic/assets/site/s-player.webp", "https://ianshulyadav.github.io/PixelMusic/assets/site/s-home.webp", "https://ianshulyadav.github.io/PixelMusic/assets/site/s-albums.webp", "https://ianshulyadav.github.io/PixelMusic/assets/site/s-explore.webp", "https://ianshulyadav.github.io/PixelMusic/assets/site/s-lyrics.webp", "https://ianshulyadav.github.io/PixelMusic/assets/site/s-eq.webp"], "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "isAccessibleForFree": true, "license": "https://www.gnu.org/licenses/gpl-3.0.html", "inLanguage": "en", "featureList": ["100% ad-free", "Hi-Res lossless playback", "FLAC, ALAC, AAC, OPUS and Dolby Atmos", "YouTube Music streaming and sync", "Telegram streaming", "LRCLIB synced lyrics", "Autoplay and Smart Mix", "Share story cards", "Material 3 Expressive UI"], "sameAs": ["https://github.com/ianshulyadav/PixelMusic", "https://t.me/pixelmusicapp", "https://t.me/unshoodev"]}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebSite", "name": "PixelMusic", "alternateName": "Pixel Music", "url": "https://ianshulyadav.github.io/PixelMusic/"}</script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What is PixelMusic (Pixel Music)?", "acceptedAnswer": {"@type": "Answer", "text": "PixelMusic, also searched as Pixel Music, is a free and open-source Android music player. It plays local files and streams from YouTube Music and Telegram, and it is built with Jetpack Compose and Material 3 Expressive."}}, {"@type": "Question", "name": "Is PixelMusic really free and ad-free?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. There are no ads anywhere in the app. PixelMusic is free to use and open source under the GNU GPL v3.0."}}, {"@type": "Question", "name": "Which Android versions does it support?", "acceptedAnswer": {"@type": "Answer", "text": "Android 11 (API 30) and above."}}, {"@type": "Question", "name": "Which audio formats can it play?", "acceptedAnswer": {"@type": "Answer", "text": "FLAC, ALAC, WAV, APE, AAC, MP3, OGG, OPUS, and Dolby Digital, Digital Plus and Atmos (E-AC-3 JOC). Dolby playback depends on the decoders in your device."}}, {"@type": "Question", "name": "Can I stream YouTube Music?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Sign in to YouTube Music inside the app, then search, stream and sync your liked songs, playlists and artists. This integration is unofficial and meant for personal use with content you are allowed to access."}}, {"@type": "Question", "name": "Can I play music from Telegram?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. PixelMusic can stream audio from your Telegram channels, chats and saved messages."}}, {"@type": "Question", "name": "Where do the lyrics come from?", "acceptedAnswer": {"@type": "Answer", "text": "From LRCLIB. You can fix timing with an offset, translate lines, and see romanization. Lyrics are saved for offline use."}}, {"@type": "Question", "name": "How do I install PixelMusic?", "acceptedAnswer": {"@type": "Answer", "text": "Download it from the PixelMusic repository on GitHub, open the file, and allow installs from your browser or file manager if Android asks. Then open the app and allow access to your music files."}}, {"@type": "Question", "name": "Is PixelMusic affiliated with Google, YouTube or Telegram?", "acceptedAnswer": {"@type": "Answer", "text": "No. PixelMusic is an independent, unofficial fork of PixelPlayerOSS and is not affiliated with Google, YouTube Music, Telegram or their parent companies."}}, {"@type": "Question", "name": "How can I support PixelMusic?", "acceptedAnswer": {"@type": "Answer", "text": "Use the Ko-fi or UPI options in the Support section below. Sharing the app and sending feedback also helps."}}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What is PixelMusic (Pixel Music)?", "acceptedAnswer": {"@type": "Answer", "text": "PixelMusic, also searched as Pixel Music, is a free and open-source Android music player. It plays local files and streams from YouTube Music and Telegram, and it is built with Jetpack Compose and Material 3 Expressive."}}, {"@type": "Question", "name": "Is PixelMusic really free and ad-free?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. There are no ads anywhere in the app. PixelMusic is free to use and open source under the GNU GPL v3.0."}}, {"@type": "Question", "name": "Which Android versions does it support?", "acceptedAnswer": {"@type": "Answer", "text": "Android 11 (API 30) and above."}}, {"@type": "Question", "name": "Which audio formats can it play?", "acceptedAnswer": {"@type": "Answer", "text": "FLAC, ALAC, WAV, APE, AAC, MP3, OGG, OPUS, and Dolby Digital, Digital Plus and Atmos (E-AC-3 JOC). Dolby playback depends on the decoders in your device."}}, {"@type": "Question", "name": "Can I stream YouTube Music?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Sign in to YouTube Music inside the app, then search, stream and sync your liked songs, playlists and artists. This integration is unofficial and meant for personal use with content you are allowed to access."}}, {"@type": "Question", "name": "Can I play music from Telegram?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. PixelMusic can stream audio from your Telegram channels, chats and saved messages."}}, {"@type": "Question", "name": "Where do the lyrics come from?", "acceptedAnswer": {"@type": "Answer", "text": "From LRCLIB. You can fix timing with an offset, translate lines, and see romanization. Lyrics are saved for offline use."}}, {"@type": "Question", "name": "How do I install PixelMusic?", "acceptedAnswer": {"@type": "Answer", "text": "Download it from the PixelMusic repository on GitHub, open the file, and allow installs from your browser or file manager if Android asks. Then open the app and allow access to your music files."}}, {"@type": "Question", "name": "Is PixelMusic affiliated with Google, YouTube or Telegram?", "acceptedAnswer": {"@type": "Answer", "text": "No. PixelMusic is an independent, unofficial fork of PixelPlayerOSS and is not affiliated with Google, YouTube Music, Telegram or their parent companies."}}, {"@type": "Question", "name": "How can I support PixelMusic?", "acceptedAnswer": {"@type": "Answer", "text": "Use Ko-fi, Buy Me a Coffee or UPI in the Support section below. Sharing the app and sending feedback also helps."}}]}</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -397,10 +406,17 @@ td:nth-child(3){grid-column:1/-1;color:var(--on-sv);font-size:.97rem;line-height
 <p style="margin-top:20px;display:flex;gap:10px;flex-wrap:wrap">
 <a class="btn tonal" href="https://t.me/pixelmusicapp" target="_blank" rel="noopener"><svg class="ic" aria-hidden="true" focusable="false"><use href="#b-telegram"/></svg>Join Telegram</a>
 <a class="btn tonal" href="https://t.me/unshoodev"><svg class="ic" aria-hidden="true" focusable="false"><use href="#b-telegram"/></svg>Beta &amp; dev updates</a></p></section>
-<section id="faq" data-amb="purple:pent" class="wrap" aria-labelledby="h-faq"><div class="head"><h2 id="h-faq">PixelMusic FAQ</h2></div><details><summary>What is PixelMusic (Pixel Music)?</summary><p>PixelMusic, also searched as Pixel Music, is a free and open-source Android music player. It plays local files and streams from YouTube Music and Telegram, and it is built with Jetpack Compose and Material 3 Expressive.</p></details><details><summary>Is PixelMusic really free and ad-free?</summary><p>Yes. There are no ads anywhere in the app. PixelMusic is free to use and open source under the GNU GPL v3.0.</p></details><details><summary>Which Android versions does it support?</summary><p>Android 11 (API 30) and above.</p></details><details><summary>Which audio formats can it play?</summary><p>FLAC, ALAC, WAV, APE, AAC, MP3, OGG, OPUS, and Dolby Digital, Digital Plus and Atmos (E-AC-3 JOC). Dolby playback depends on the decoders in your device.</p></details><details><summary>Can I stream YouTube Music?</summary><p>Yes. Sign in to YouTube Music inside the app, then search, stream and sync your liked songs, playlists and artists. This integration is unofficial and meant for personal use with content you are allowed to access.</p></details><details><summary>Can I play music from Telegram?</summary><p>Yes. PixelMusic can stream audio from your Telegram channels, chats and saved messages.</p></details><details><summary>Where do the lyrics come from?</summary><p>From LRCLIB. You can fix timing with an offset, translate lines, and see romanization. Lyrics are saved for offline use.</p></details><details><summary>How do I install PixelMusic?</summary><p>Download it from the PixelMusic repository on GitHub, open the file, and allow installs from your browser or file manager if Android asks. Then open the app and allow access to your music files.</p></details><details><summary>Is PixelMusic affiliated with Google, YouTube or Telegram?</summary><p>No. PixelMusic is an independent, unofficial fork of PixelPlayerOSS and is not affiliated with Google, YouTube Music, Telegram or their parent companies.</p></details><details><summary>How can I support PixelMusic?</summary><p>Use the Ko-fi or UPI options in the Support section below. Sharing the app and sending feedback also helps.</p></details></section>
+<section id="faq" data-amb="purple:pent" class="wrap" aria-labelledby="h-faq"><div class="head"><h2 id="h-faq">PixelMusic FAQ</h2></div><details><summary>What is PixelMusic (Pixel Music)?</summary><p>PixelMusic, also searched as Pixel Music, is a free and open-source Android music player. It plays local files and streams from YouTube Music and Telegram, and it is built with Jetpack Compose and Material 3 Expressive.</p></details><details><summary>Is PixelMusic really free and ad-free?</summary><p>Yes. There are no ads anywhere in the app. PixelMusic is free to use and open source under the GNU GPL v3.0.</p></details><details><summary>Which Android versions does it support?</summary><p>Android 11 (API 30) and above.</p></details><details><summary>Which audio formats can it play?</summary><p>FLAC, ALAC, WAV, APE, AAC, MP3, OGG, OPUS, and Dolby Digital, Digital Plus and Atmos (E-AC-3 JOC). Dolby playback depends on the decoders in your device.</p></details><details><summary>Can I stream YouTube Music?</summary><p>Yes. Sign in to YouTube Music inside the app, then search, stream and sync your liked songs, playlists and artists. This integration is unofficial and meant for personal use with content you are allowed to access.</p></details><details><summary>Can I play music from Telegram?</summary><p>Yes. PixelMusic can stream audio from your Telegram channels, chats and saved messages.</p></details><details><summary>Where do the lyrics come from?</summary><p>From LRCLIB. You can fix timing with an offset, translate lines, and see romanization. Lyrics are saved for offline use.</p></details><details><summary>How do I install PixelMusic?</summary><p>Download it from the PixelMusic repository on GitHub, open the file, and allow installs from your browser or file manager if Android asks. Then open the app and allow access to your music files.</p></details><details><summary>Is PixelMusic affiliated with Google, YouTube or Telegram?</summary><p>No. PixelMusic is an independent, unofficial fork of PixelPlayerOSS and is not affiliated with Google, YouTube Music, Telegram or their parent companies.</p></details><details><summary>How can I support PixelMusic?</summary><p>Use Ko-fi, Buy Me a Coffee or UPI in the Support section below. Sharing the app and sending feedback also helps.</p></details></section>
 <section id="support" data-amb="red:tri" class="wrap" aria-labelledby="h-sup"><div class="support"><div><h2 id="h-sup">Support PixelMusic</h2><p>PixelMusic is free and ad-free. If it makes your day better, you can help with development and testing through a small donation. Using the app, sharing it and sending feedback helps just as much.</p>
-<p style="margin-top:20px"><a class="btn filled" href="https://ko-fi.com/H2K222J1ME"><svg class="ic" aria-hidden="true" focusable="false"><use href="#b-kofi"/></svg>Support on Ko-fi</a></p></div>
+<p style="margin-top:20px;display:flex;gap:10px;flex-wrap:wrap"><a class="btn filled" href="https://ko-fi.com/H2K222J1ME"><svg class="ic" aria-hidden="true" focusable="false"><use href="#b-kofi"/></svg>Support on Ko-fi</a><a class="btn tonal" href="https://buymeacoffee.com/ianshulyadav" target="_blank" rel="noopener"><span aria-hidden="true">☕</span> Buy Me a Coffee</a></p></div>
 <div class="upi"><small>Donate with UPI</small><code id="upi">anshulyadavv@fam</code><button class="btn tonal" id="copy" type="button"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-content_copy"/></svg><span>Copy UPI ID</span></button></div></div></section>
+<section id="supporters" class="wrap" aria-labelledby="h-supporters">
+<div class="head"><h2 id="h-supporters">Our supporters</h2>
+<p>Thank you for helping keep PixelMusic free and ad-free.</p></div>
+<ul id="supporter-list" class="supporter-list"></ul>
+<p id="supporter-status" role="status">Loading supporters…</p>
+<button type="button" class="btn tonal" id="supporter-more" aria-expanded="false" aria-controls="supporter-list" hidden>Show all supporters</button>
+</section>
 </main>
 <footer><div class="wrap cols"><div>
 <p><strong style="color:var(--on-bg)">PixelMusic</strong> (Pixel Music) is a free, open-source Android music player licensed under the GNU GPL v3.0. It is an independent, unofficial fork of <a href="https://github.com/PixelPlayerHQ/PixelPlayerOSS">PixelPlayerOSS</a>.</p>
@@ -417,6 +433,10 @@ td:nth-child(3){grid-column:1/-1;color:var(--on-sv);font-size:.97rem;line-height
 <span class="ico a-pink s" aria-hidden="true"><svg class="blob" focusable="false"><use href="#sh-cookie9"/></svg><svg class="ic" aria-hidden="true" focusable="false"><use href="#b-kofi"/></svg></span>
 <span class="sd-t"><b>Ko-fi</b><small>International · card or PayPal</small></span>
 </a>
+<a class="sd-card a-yellow" style="grid-column:1/-1;grid-row:2" href="https://buymeacoffee.com/ianshulyadav" target="_blank" rel="noopener">
+<span class="ico a-yellow s" aria-hidden="true">☕</span>
+<span class="sd-t"><b>Buy Me a Coffee</b><small>Support Anshul Yadav</small></span>
+</a>
 <a class="sd-card a-green" href="upi://pay?pa=anshulyadavv@fam&amp;pn=PixelMusic&amp;cu=INR">
 <span class="ico a-green s" aria-hidden="true"><svg class="blob" focusable="false"><use href="#sh-cookie9"/></svg><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-payments"/></svg></span>
 <span class="sd-t"><b>UPI</b><small>India · opens your UPI app</small></span>
@@ -427,24 +447,8 @@ td:nth-child(3){grid-column:1/-1;color:var(--on-sv);font-size:.97rem;line-height
 </div>
 </dialog>
 <div class="dock" id="dock"><a class="btn filled" href="https://github.com/ianshulyadav/PixelMusic/releases/latest"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-download"/></svg>Download</a><a class="btn tonal round" href="https://t.me/pixelmusicapp" aria-label="PixelMusic Telegram channel"><svg class="ic" aria-hidden="true" focusable="false"><use href="#b-telegram"/></svg></a></div>
+<script src="/assets/site/shapes.js"></script>
 <script>
-
-window.PM=(function(){
-var SHP={cookie9:[9,.055],sunny:[8,.105],flower:[6,.13],clover:[4,.15],burst:[10,.085],gem:[7,.09],pent:[5,.07],tri:[3,.14],cookie12:[12,.04],squircle:[4,0]},NP=72;
-function rad(n){var d=SHP[n]||SHP.cookie9,r=[],k,t,c,q;if(n==='squircle'){for(k=0;k<NP;k++){t=2*Math.PI*k/NP;c=Math.abs(Math.cos(t));q=Math.abs(Math.sin(t));r.push(1/Math.pow(Math.pow(c,4)+Math.pow(q,4),.25)/Math.pow(2,.25))}return r}for(k=0;k<NP;k++){t=2*Math.PI*k/NP;r.push((1+d[1]*Math.cos(d[0]*(t+Math.PI/2)))/(1+d[1]))}return r}
-function pathOf(r){var P=[],k,t,a,b,c,e,d;for(k=0;k<NP;k++){t=2*Math.PI*k/NP;P.push([.96*r[k]*Math.cos(t),.96*r[k]*Math.sin(t)])}
-d='M'+P[0][0].toFixed(3)+','+P[0][1].toFixed(3);
-for(k=0;k<NP;k++){a=P[(k+NP-1)%NP];b=P[k];c=P[(k+1)%NP];e=P[(k+2)%NP];
-d+='C'+(b[0]+(c[0]-a[0])/6).toFixed(3)+','+(b[1]+(c[1]-a[1])/6).toFixed(3)+' '+(c[0]-(e[0]-b[0])/6).toFixed(3)+','+(c[1]-(e[1]-b[1])/6).toFixed(3)+' '+c[0].toFixed(3)+','+c[1].toFixed(3)}
-return d+'Z'}
-function Morph(p,name){this.p=p;this.cur=rad(name);this.raf=0}
-Morph.prototype.to=function(name,ms){var self=this,from=this.cur.slice(),to=rad(name),t0=performance.now();cancelAnimationFrame(this.raf);
-if(!ms){this.cur=to;this.p.setAttribute('d',pathOf(to));return}
-(function step(now){var u=Math.min(1,(now-t0)/ms),q=u-1,e=1+2.2*q*q*q+1.2*q*q,k;
-for(k=0;k<NP;k++)self.cur[k]=from[k]+(to[k]-from[k])*e;
-self.p.setAttribute('d',pathOf(self.cur));if(u<1)self.raf=requestAnimationFrame(step)})(t0)};
-return {SHP:SHP,NP:NP,rad:rad,pathOf:pathOf,Morph:Morph}
-})();
 (function(){
 var $=function(i){return document.getElementById(i)};
 function set(i,v){var e=$(i);if(e&&v)e.textContent=v}
@@ -466,17 +470,66 @@ try{mq.addEventListener('change',function(e){var saved=null;try{saved=localStora
 })();
 var REPO='ianshulyadav/PixelMusic',API='https://api.github.com',TTL=600000;
 /* --- fetch with a 10 min localStorage cache so we stay well inside GitHub's 60 req/hour --- */
-function gh(path,ttl){var ck='pm:'+path,c=null;
+function gh(path,ttl,readRaw){var ck='pm:'+path,c=null;
  try{c=JSON.parse(localStorage.getItem(ck))}catch(e){}
  if(c&&Date.now()-c.t<(ttl==null?TTL:ttl))return Promise.resolve({d:c.d,t:c.t,stale:false});
- return fetch(API+path,{headers:{Accept:'application/vnd.github+json'}}).then(function(r){
+ return fetch(readRaw?path:API+path,readRaw?{}:{headers:{Accept:'application/vnd.github+json'}}).then(function(r){
   if(!r.ok)throw new Error('HTTP '+r.status);
-  return r.json().then(function(d){try{localStorage.setItem(ck,JSON.stringify({t:Date.now(),d:d}))}catch(e){}
+  return (readRaw?r.text().then(readRaw):r.json()).then(function(d){try{localStorage.setItem(ck,JSON.stringify({t:Date.now(),d:d}))}catch(e){}
    return {d:d,t:Date.now(),stale:false}});
  }).catch(function(err){
   if(c)return {d:c.d,t:c.t,stale:true};      // offline / rate-limited -> last good copy
   throw err;
  })}
+(function loadSupporters(){
+ var list=$('supporter-list'),status=$('supporter-status'),more=$('supporter-more');
+ var path='https://raw.githubusercontent.com/'+REPO+'/main/metadata/supporters/supporters.json';
+ function parseSupporters(text){
+  // The app file permits line comments and trailing commas. Preserve quoted strings.
+  var clean=text.replace(/"(?:\\.|[^"\\])*"|\/\/[^\r\n]*/g,function(s){return s[0]==='/'?'':s});
+  var data=JSON.parse(clean.replace(/"(?:\\.|[^"\\])*"|,(?=\s*[\]}])/g,function(s){return s===','?'':s}));
+  if(!data||!Array.isArray(data.supporters))throw new Error('Invalid supporters list');
+  return data;
+ }
+ var colors=['purple','pink','blue','green','yellow','orange','teal','red'];
+ function add(parent,tag,value){
+  var node=document.createElement(tag);
+  node.textContent=value;
+  parent.appendChild(node);
+  return node;
+ }
+ gh(path,TTL,parseSupporters).then(function(result){
+  result.d.supporters.forEach(function(person){
+   if(!person||typeof person.name!=='string'||!person.name.trim())return;
+   var name=person.name.trim(),item=document.createElement('li');
+   item.className='a-'+colors[list.children.length%colors.length];
+   item.hidden=list.children.length>=8;
+   var initial=add(item,'span',Array.from(name)[0].toUpperCase());
+   initial.className='initial';
+   initial.setAttribute('aria-hidden','true');
+   var info=add(item,'div','');
+   add(info,'b',name);
+   var currency=person.currency||'INR';
+   if(Number.isFinite(person.amount)&&typeof currency==='string'&&/^[A-Z]{3}$/.test(currency)){
+    add(info,'small',person.amount.toLocaleString(undefined,{maximumFractionDigits:3})+' '+currency);
+   }
+   if(typeof person.message==='string'&&person.message.trim())add(info,'p',person.message.trim());
+   list.appendChild(item);
+  });
+  status.textContent=!list.children.length?'No supporters listed yet.':result.stale?'Showing the last saved list.':'';
+  status.hidden=!status.textContent;
+  more.hidden=list.children.length<=8;
+  more.onclick=function(){
+   var expand=more.getAttribute('aria-expanded')!=='true';
+   Array.from(list.children).slice(8).forEach(function(item){item.hidden=!expand});
+   more.setAttribute('aria-expanded',String(expand));
+   more.textContent=expand?'Show fewer':'Show all supporters';
+  };
+ }).catch(function(){
+  status.textContent='Could not load supporters. ';
+  add(status,'a','View the list on GitHub').href='https://github.com/'+REPO+'/blob/main/metadata/supporters/supporters.json';
+ });
+})();
 function mb(b){return b?(b/1048576).toFixed(1)+' MB':'—'}
 function compact(n){if(n>=1e6)return (Math.round(n/1e5)/10)+'M+';if(n>=1e3)return (Math.round(n/1e2)/10)+'k+';return ''+n}
 function plural(n){return n?n.toLocaleString()+' download'+(n===1?'':'s'):'download count pending'}

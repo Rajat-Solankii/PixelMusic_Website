@@ -43,14 +43,17 @@ input:focus{border-color:var(--p)}
 .seg-b[disabled]{opacity:.6;cursor:default}
 .hint{color:var(--on-sv);font-size:.9rem;margin:10px 4px 0;min-height:1.3em}
 .ann-form label{display:block;font-weight:700;font-size:.9rem;margin:12px 0 6px 4px}
-.ann-form input,.ann-form textarea{width:100%;font:inherit;color:var(--on-bg);background:var(--sc-highest);border:2px solid transparent;border-radius:16px;padding:10px 14px;outline:none;resize:vertical}
-.ann-form input:focus,.ann-form textarea:focus{border-color:var(--p)}
+.ann-form input,.ann-form textarea,.date-row textarea{width:100%;font:inherit;color:var(--on-bg);background:var(--sc-highest);border:2px solid transparent;border-radius:16px;padding:10px 14px;outline:none;resize:vertical}
+.ann-form input:focus,.ann-form textarea:focus,.date-row textarea:focus{border-color:var(--p)}
 .ann-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:0 12px}
 .opt{font-weight:500;color:var(--on-sv)}
 .live-ann{background:var(--sc-high);border-radius:20px;padding:12px 16px;font-size:.92rem}
 .live-ann b{display:block;margin-bottom:2px}
 .live-ann p{margin:0;white-space:pre-wrap;color:var(--on-sv)}
 .date-row{margin-bottom:16px}
+#memberForm input,#wallMember{max-width:100%}
+#memberForm .row>div{min-width:0}
+#wallMember{margin:0 0 12px}
 .date-row label{display:block;font-weight:700;font-size:.9rem;margin:0 0 8px 4px}
 .date-row input[type=date]{flex:0 1 220px;color-scheme:inherit}
 .date-row .hint{margin-top:6px}
@@ -87,15 +90,37 @@ input:focus{border-color:var(--p)}
       <h2 class="ph">🎂 Birthday mode</h2>
       <p class="sub" style="margin:4px 0 12px">Controls the birthday banner and wishes wall on www.pixelmusic.me and the birthday popup in the Android app.</p>
       <div class="date-row">
-        <label for="bdDate">Celebration date <span style="font-weight:500;color:var(--on-sv)">(repeats every year)</span></label>
+        <label for="bdDate">Anshul Yadav · celebration date <span style="font-weight:500;color:var(--on-sv)">(repeats every year)</span></label>
         <div class="row">
           <input type="date" id="bdDate" aria-describedby="dateHint">
-          <button type="button" class="btn tonal" id="saveDate">Save date</button>
         </div>
+        <label for="bdMessage" style="margin-top:12px">Homepage message <span class="opt">(optional)</span></label>
+        <textarea id="bdMessage" rows="3" maxlength="500" placeholder="Leave blank to use Anshul’s default birthday message."></textarea>
+        <button type="button" class="btn tonal" id="saveDate">Save date and message</button>
         <p class="hint" id="dateHint"></p>
       </div>
+      <h3 class="ph">Other members</h3>
+      <p class="hint">Website only. Names and birthdays are public when enabled. Only the month and day repeat each year.</p>
+      <div id="members"></div>
+      <form id="memberForm" class="date-row">
+        <div class="row">
+          <div><label for="memberName">Member name</label><input id="memberName" maxlength="40" required></div>
+          <div><label for="memberDate">Birthday</label><input type="date" id="memberDate" required></div>
+        </div>
+        <div class="row" style="margin-top:12px">
+          <label for="memberMessage">Homepage message <span class="opt">(optional)</span></label>
+        </div>
+        <textarea id="memberMessage" rows="3" maxlength="500" aria-describedby="messageHint" placeholder="Join the PixelMusic community in celebrating…"></textarea>
+        <p class="hint" id="messageHint">Appears below the birthday heading. Leave blank for the default message. Up to 500 characters.</p>
+        <div class="row" style="margin-top:12px">
+          <label><input type="checkbox" id="memberEnabled" checked> Enabled</label>
+          <button class="btn filled" id="saveMember">Add member</button>
+          <button type="button" class="btn tonal" id="cancelMember" hidden>Cancel</button>
+        </div>
+        <p id="memberStatus" class="hint" role="status"></p>
+      </form>
       <div class="seg" role="radiogroup" aria-label="Birthday mode">
-        <button type="button" class="seg-b" data-mode="auto" role="radio">Auto · <span id="autoLabel">Dec 14</span> only</button>
+        <button type="button" class="seg-b" data-mode="auto" role="radio">Auto</button>
         <button type="button" class="seg-b" data-mode="on" role="radio">On now</button>
         <button type="button" class="seg-b" data-mode="off" role="radio">Off</button>
       </div>
@@ -131,6 +156,8 @@ input:focus{border-color:var(--p)}
       <h3 class="ph" style="font-size:1rem;margin:18px 0 8px">Published announcements</h3>
       <div id="annList"></div>
     </div>
+    <label for="wallMember">Manage wishes for</label>
+    <select id="wallMember" class="btn tonal"><option value="anshul">Anshul Yadav</option></select>
     <p class="status" id="status" role="status"></p>
     <div id="list"></div>
   </section>
@@ -180,6 +207,8 @@ input:focus{border-color:var(--p)}
       $('pw').value = '';
       $('locked').hidden = true;
       $('unlocked').hidden = false;
+      $('wallMember').value = 'anshul';
+      resetMember();
       render(d);
       loadMode();
     }).catch(function(err){
@@ -194,7 +223,11 @@ input:focus{border-color:var(--p)}
 
   function load(){
     $('status').textContent = 'Loading…';
-    api('/api/wishes?admin=1').then(render).catch(function(err){
+    var selected = $('wallMember').value;
+    $('list').textContent = '';
+    api('/api/wishes?admin=1&member=' + selected).then(function(d){
+      if (selected === $('wallMember').value) render(d);
+    }).catch(function(err){
       if (err.status === 401 || err.status === 429) return lock(ERR[err.message]);
       $('status').textContent = 'Could not load wishes.';
     });
@@ -225,21 +258,70 @@ input:focus{border-color:var(--p)}
   function modeHint(mode, date){
     var d = prettyDate(date);
     return ({
-      auto: 'Shows automatically on ' + d + ' every year (each visitor’s local date), hidden on other days.',
-      on: 'Birthday mode is on right now, on the website and in the app.',
-      off: 'Birthday mode is off, even on ' + d + '.'
+      auto: 'The website celebrates each enabled birthday in the visitor’s local time. The app uses ' + d + '.',
+      on: 'The website shows today’s birthday, or Anshul if none is scheduled. The app celebrates Anshul.',
+      off: 'All birthday celebrations are hidden.'
     })[mode] || '';
   }
   var segs = Array.prototype.slice.call(document.querySelectorAll('.seg-b'));
   function showConfig(c){
     current = { mode: c.mode, date: c.date || '12-14' };
     segs.forEach(function(b){ b.setAttribute('aria-checked', String(b.dataset.mode === current.mode)); });
-    $('autoLabel').textContent = prettyDate(current.date);
+    showMembers(c.members || []);
     // The picker needs a full date; any year works since only month and day are used.
-    $('bdDate').value = new Date().getFullYear() + '-' + current.date;
+    $('bdDate').value = pickerDate(current.date);
+    $('bdMessage').value = c.bannerMessage || '';
     $('modeHint').textContent = modeHint(current.mode, current.date) +
       ' The website updates within about 30 seconds; the app checks at most once an hour.';
   }
+  var editing = '';
+  function pickerDate(date){ return (date === '02-29' ? 2028 : new Date().getFullYear()) + '-' + date; }
+  function resetMember(){
+    editing = '';
+    $('memberForm').reset();
+    $('saveMember').textContent = 'Add member';
+    $('cancelMember').hidden = true;
+    $('memberStatus').textContent = '';
+  }
+  function showMembers(members){
+    var select = $('wallMember'), selected = select.value;
+    select.length = 1;
+    $('members').textContent = '';
+    members.forEach(function(m){
+      select.add(new Option(m.name, m.id));
+      var row = document.createElement('div'), edit = document.createElement('button');
+      row.className = 'row';
+      row.style.margin = '12px 0';
+      row.style.overflowWrap = 'anywhere';
+      row.textContent = m.name + ' · ' + prettyDate(m.date) + (m.enabled ? '' : ' · Disabled');
+      edit.className = 'btn tonal';
+      edit.textContent = 'Edit';
+      edit.onclick = function(){
+        editing = m.id;
+        $('memberName').value = m.name;
+        $('memberDate').value = pickerDate(m.date);
+        $('memberMessage').value = m.bannerMessage || '';
+        $('memberEnabled').checked = m.enabled;
+        $('saveMember').textContent = 'Save member';
+        $('cancelMember').hidden = false;
+        $('memberStatus').textContent = '';
+        $('memberName').focus();
+      };
+      row.appendChild(edit);
+      $('members').appendChild(row);
+    });
+    select.value = selected;
+  }
+  $('wallMember').onchange = load;
+  $('cancelMember').onclick = resetMember;
+  $('memberForm').onsubmit = function(e){
+    e.preventDefault();
+    var name = $('memberName').value.trim();
+    if (!name) { $('memberStatus').textContent = 'Enter a member name.'; return; }
+    save({member:{id:editing, name:name, bannerMessage:$('memberMessage').value, date:$('memberDate').value.slice(-5), enabled:$('memberEnabled').checked}},
+      function(){ $('memberStatus').textContent = 'Could not save the birthday. Check the name and date.'; },
+      function(){ resetMember(); $('memberStatus').textContent = 'Birthday saved for ' + name + '.'; });
+  };
   // ---- app announcement
   var ANN_ERR = {
     title_required: 'Add a title.', message_required: 'Add a message.',
@@ -293,14 +375,14 @@ input:focus{border-color:var(--p)}
     }).then(function(){ $('annPublish').disabled = false; });
   });
   function loadMode(){
-    api('/api/wishes?config=1&t=' + Date.now()).then(function(d){ showConfig(d); showAnnouncements(d.announcements); })
+    api('/api/wishes?config=1&admin=1&t=' + Date.now()).then(function(d){ showConfig(d); showAnnouncements(d.announcements); })
       .catch(function(){ $('modeHint').textContent = 'Could not load the current birthday mode.'; });
   }
-  function save(change, onError){
-    var controls = segs.concat([$('saveDate')]);
+  function save(change, onError, onSuccess){
+    var controls = segs.concat([$('saveDate'), $('saveMember'), $('cancelMember')]);
     controls.forEach(function(x){ x.disabled = true; });
     return api('/api/wishes?config=1', { method: 'PUT', body: JSON.stringify(change), contentType: 'application/json' })
-      .then(showConfig)
+      .then(function(c){ showConfig(c); if (onSuccess) onSuccess(); })
       .catch(function(err){
         if (err.status === 401 || err.status === 429) return lock(ERR[err.message]);
         onError(err);
@@ -316,8 +398,9 @@ input:focus{border-color:var(--p)}
     var v = $('bdDate').value; // YYYY-MM-DD
     if (!/^\d{4}-\d{2}-\d{2}$/.test(v)) { $('dateHint').textContent = 'Pick a date first.'; return; }
     $('dateHint').textContent = '';
-    save({ date: v.slice(5) }, function(){ $('dateHint').textContent = 'Could not save that date.'; })
-      .then(function(){ if (!$('dateHint').textContent) $('dateHint').textContent = 'Saved: ' + prettyDate(current.date) + ' every year.'; });
+    save({ date: v.slice(5), bannerMessage: $('bdMessage').value },
+      function(){ $('dateHint').textContent = 'Could not save the date and message.'; },
+      function(){ $('dateHint').textContent = 'Birthday date and message saved.'; });
   });
 
   function remove(id, item, btn){

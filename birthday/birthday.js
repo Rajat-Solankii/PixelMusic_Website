@@ -1,10 +1,4 @@
-// Birthday mode for the PixelMusic landing page.
-// Shows a celebration banner, the wishes wall, a "Send a wish" form and a gift button at the top
-// of the page when birthday mode is active:
-//   - mode "auto" (default): only on the celebration date set by the team (MM-DD, every year,
-//     visitor's local date; December 14th unless changed)
-//   - mode "on" / "off": set by the team from /wishes/admin.html
-//   - ?birthday in the URL previews it on any day
+// Birthday banner. Show one birthday using the visitor’s local date.
 (function () {
   'use strict';
   var API = '/api/wishes';
@@ -12,21 +6,58 @@
   var forced = /[?&]birthday\b/.test(location.search);
 
   var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-  var celebration = '12-14';
+  var member, archive = byId('bd-archive');
+  var params = new URLSearchParams(location.search);
+  function byId(id) { return document.getElementById(id); }
   function isBirthdayToday(mmdd) {
     var p = String(mmdd || '12-14').split('-'), d = new Date();
     return d.getMonth() + 1 === +p[0] && d.getDate() === +p[1];
   }
   function dateLabel(mmdd) { var p = mmdd.split('-'); return MONTHS[+p[0] - 1] + ' ' + (+p[1]); }
 
+  if (archive) {
+    byId('bd-cake').innerHTML = birthdayBadge();
+    confetti(byId('bd-confetti'));
+    if (window.PM) {
+      var shapes = ['sunny', 'cookie9', 'flower', 'clover', 'burst', 'gem'];
+      var blobs = Array.from(document.querySelectorAll('.bd-scenery path'), function(path, i){
+        var blob = new PM.Morph(path, shapes[i]);
+        blob.to(shapes[i], 0);
+        return blob;
+      });
+      var stage = 0;
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        window.addEventListener('scroll', function(){
+          var next = Math.floor(window.scrollY / Math.max(innerHeight * 0.8, 400));
+          if (next === stage) return;
+          stage = next;
+          blobs.forEach(function(blob,i){ blob.to(shapes[(stage + i) % shapes.length], 700); });
+        }, {passive:true});
+      }
+    }
+  }
+
   fetch(API + '?config=1', { cache: 'no-cache', headers: { Accept: 'application/json' } })
     .then(function (r) { return r.ok ? r.json() : { mode: 'auto' }; })
     .catch(function () { return { mode: 'auto' }; })
     .then(function (c) {
-      var mode = c && c.mode;
-      if (c && /^\d{2}-\d{2}$/.test(c.date)) celebration = c.date;
-      var on = forced || mode === 'on' || (mode !== 'off' && isBirthdayToday(celebration));
-      if (!on) return;
+      var primary = { id: 'anshul', name: 'Anshul Yadav', bannerMessage: c.bannerMessage, date: c.date || '12-14' };
+      var members = [primary].concat(c.members || []);
+      member = members.find(function(m){ return isBirthdayToday(m.date); });
+      if (archive) {
+        var id = params.get('member');
+        if (id) member = members.find(function(m){ return m.id === id; });
+        else if (!member) member = primary;
+        if (!member) {
+          byId('bd-summary').textContent = 'This wishes wall is unavailable.';
+          return;
+        }
+        showArchive();
+        return;
+      }
+      if (!forced && c.mode === 'off') return;
+      if (!member && (forced || c.mode === 'on')) member = primary;
+      if (!member) return;
       if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
       else start();
     });
@@ -47,6 +78,10 @@
     setTimeout(once, 2500);
   }
 
+  function birthdayBadge(){
+    return '<div class="bd-badge" aria-hidden="true"><svg viewBox="0 0 200 200"><defs><linearGradient id="bd-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff7aa8"/><stop offset=".5" stop-color="#ffc94d"/><stop offset="1" stop-color="#b388ff"/></linearGradient></defs><path fill="url(#bd-g)" d="M100 6c12 0 20 13 32 16s26-3 34 6 3 24 8 35 18 19 18 37-13 24-18 36-1 26-8 34-23 4-34 8-19 18-32 18-21-13-32-17-27 0-34-9-3-23-8-34S6 115 6 100s13-25 18-36 1-27 8-35 23-3 34-7S88 6 100 6Z"/></svg><span>🎂</span></div>';
+  }
+
   function build(main) {
     document.documentElement.classList.add('bd-on');
 
@@ -58,39 +93,35 @@
     section.innerHTML =
       '<div class="wrap bd-hero">' +
         '<canvas aria-hidden="true"></canvas>' +
-        '<div class="bd-badge" aria-hidden="true"><svg viewBox="0 0 200 200"><defs><linearGradient id="bd-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff7aa8"/><stop offset=".5" stop-color="#ffc94d"/><stop offset="1" stop-color="#b388ff"/></linearGradient></defs><path fill="url(#bd-g)" d="M100 6c12 0 20 13 32 16s26-3 34 6 3 24 8 35 18 19 18 37-13 24-18 36-1 26-8 34-23 4-34 8-19 18-32 18-21-13-32-17-27 0-34-9-3-23-8-34S6 115 6 100s13-25 18-36 1-27 8-35 23-3 34-7S88 6 100 6Z"/></svg><span>🎂</span></div>' +
-        '<span class="bd-eyebrow">' + dateLabel(celebration) + ' · A little surprise</span>' +
-        '<h2 class="bd-title" id="bd-title">Celebrating the birthday of <span class="hl">Anshul Yadav</span>! 🎉</h2>' +
-        '<p class="bd-lead">He has been working tirelessly on PixelMusic for the past 12 months. To appreciate his dedication and motivate the team, we’ve planned a little surprise. Leave him a wish!</p>' +
+        birthdayBadge() +
+        '<span class="bd-eyebrow"><span id="bd-date"></span> · A little surprise</span>' +
+        '<h2 class="bd-title" id="bd-title">Celebrating the birthday of <span class="hl" id="bd-person"></span>! 🎉</h2>' +
+        '<p class="bd-lead" id="bd-lead"></p>' +
         '<div class="bd-actions">' +
           '<span class="bd-count a-pink" aria-live="polite"><b id="bd-count">–</b><span id="bd-count-label">wishes so far</span></span>' +
           '<a class="btn filled" href="#bd-form">Send a wish</a>' +
           '<button class="btn ter" type="button" id="bd-gift-top">Give a gift</button>' +
         '</div>' +
       '</div>' +
-      '<div class="wrap bd-layout">' +
+      '<div class="wrap bd-layout" id="bd-layout">' +
         '<aside class="bd-side">' +
           '<form class="bd-panel a-purple" id="bd-form" novalidate>' +
             '<h3><span class="bd-dot" aria-hidden="true">💌</span>Send a wish</h3>' +
-            '<p class="bd-sub">Your wish shows up on the wall for everyone, including Anshul.</p>' +
+            '<p class="bd-sub">Your wish shows up on the wall for everyone, including <span id="bd-recipient"></span>.</p>' +
             '<div class="bd-field"><label for="bd-name">Your name <span style="font-weight:500;color:var(--on-sv)">(optional)</span></label>' +
               '<input type="text" id="bd-name" maxlength="40" autocomplete="nickname" placeholder="A PixelMusic listener"></div>' +
             '<div class="bd-field"><label for="bd-msg">Your wish</label>' +
-              '<textarea id="bd-msg" maxlength="280" required placeholder="Happy birthday, Anshul! Thank you for PixelMusic…"></textarea>' +
+              '<textarea id="bd-msg" maxlength="280" required placeholder="Happy birthday!"></textarea>' +
               '<div class="bd-meta"><span>Be kind · no links</span><span id="bd-counter">0 / 280</span></div></div>' +
             '<div class="bd-hp" aria-hidden="true"><label for="bd-website">Website</label><input type="text" id="bd-website" tabindex="-1" autocomplete="off"></div>' +
             '<button class="btn filled bd-wide" id="bd-submit" type="submit" disabled>Send wish</button>' +
             '<p class="bd-status" id="bd-status" role="status"></p>' +
           '</form>' +
-          '<div class="bd-panel a-yellow">' +
-            '<h3><span class="bd-dot" aria-hidden="true">🎁</span>Give a gift</h3>' +
-            '<p class="bd-sub">Treat him to a coffee or a slice of cake with Ko-fi or UPI. Every gift supports Anshul and PixelMusic.</p>' +
-            '<button class="btn ter bd-wide" type="button" id="bd-gift">Choose Ko-fi or UPI</button>' +
-          '</div>' +
         '</aside>' +
         '<div>' +
           '<div class="bd-wall-head"><h3>The wishes wall</h3><span class="bd-live"><i aria-hidden="true"></i>Live</span></div>' +
-          '<div class="bd-wall" id="bd-wall" aria-live="polite"><div class="bd-skel"></div><div class="bd-skel" style="height:160px"></div><div class="bd-skel"></div></div>' +
+          '<div class="bd-wall" id="bd-wall" aria-live="polite"></div>' +
+          '<div class="bd-more"><a class="btn tonal" id="bd-all" href="/wishes/">View all wishes</a></div>' +
         '</div>' +
       '</div>';
     main.insertBefore(section, main.firstChild);
@@ -102,26 +133,29 @@
       nav.insertBefore(link, nav.firstChild);
     }
 
-    wireGift();
-    wireWall();
+    wall = byId('bd-wall');
+    byId('bd-person').textContent = member.name;
+    byId('bd-recipient').textContent = member.name.split(' ')[0];
+    byId('bd-lead').textContent = member.bannerMessage || (member.id === 'anshul'
+      ? 'He has been working tirelessly on PixelMusic for the past 12 months. To appreciate his dedication and motivate the team, we’ve planned a little surprise. Leave him a wish!'
+      : 'Join the PixelMusic community in celebrating ' + member.name + '. Leave a birthday wish below!');
+    byId('bd-date').textContent = dateLabel(member.date);
+    byId('bd-msg').placeholder = 'Happy birthday, ' + member.name + '!';
+    var linkParams = new URLSearchParams({member: member.id});
+    if (forced) linkParams.set('birthday', '1');
+    byId('bd-all').href = '/wishes/?' + linkParams;
+    started = Date.now();
+    load();
+    if (location.hash === '#wishes') section.scrollIntoView();
+    byId('bd-gift-top').onclick = function(){ byId('support-btn').click(); };
+    setInterval(function(){
+      if (!document.hidden && Date.now() - started < 1200000) load();
+    }, 30000);
     wireForm();
     confetti(section.querySelector('canvas'));
-    if (location.hash === '#wishes') setTimeout(function () { section.scrollIntoView(); }, 60);
   }
 
-  // ---- gift: reuse the page's own Support dialog (Ko-fi + UPI), like the app reuses Donate.
-  function wireGift() {
-    function openGift() {
-      var supportBtn = document.getElementById('support-btn');
-      if (supportBtn) supportBtn.click();
-      else window.open('https://ko-fi.com/ianshulyadav', '_blank', 'noopener');
-    }
-    document.getElementById('bd-gift').addEventListener('click', openGift);
-    document.getElementById('bd-gift-top').addEventListener('click', openGift);
-  }
-
-  // ---- wall
-  var known = {}, total = 0, firstLoad = true, wall;
+  var wall, revision = '', request = 0, started = 0;
   function hash(s) { var h = 0; for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return Math.abs(h); }
   var rtf = window.Intl && Intl.RelativeTimeFormat ? new Intl.RelativeTimeFormat(undefined, { numeric: 'auto' }) : null;
   function ago(ts) {
@@ -132,9 +166,9 @@
     if (a < 86400) return rtf.format(Math.round(s / 3600), 'hour');
     return rtf.format(Math.round(s / 86400), 'day');
   }
-  function card(w, isNew) {
+  function card(w) {
     var el = document.createElement('article');
-    el.className = 'bd-wish ' + ACCENTS[hash(w.id) % ACCENTS.length] + (isNew ? ' new' : '');
+    el.className = 'bd-wish ' + ACCENTS[hash(w.id) % ACCENTS.length];
     el.dataset.id = w.id;
     var p = document.createElement('p'); p.textContent = w.message;
     var who = document.createElement('div'); who.className = 'bd-who';
@@ -151,56 +185,58 @@
     el.appendChild(p); el.appendChild(who);
     return el;
   }
-  function setCount(n) {
-    total = n;
-    document.getElementById('bd-count').textContent = n;
-    document.getElementById('bd-count-label').textContent = n === 1 ? 'wish so far' : 'wishes so far';
-  }
-  function emptyState(text) {
-    wall.textContent = '';
-    var d = document.createElement('div'); d.className = 'bd-empty';
-    var big = document.createElement('span'); big.textContent = '🎈';
-    d.appendChild(big); d.appendChild(document.createTextNode(text));
-    wall.appendChild(d);
-  }
-  function render(list, count) {
-    if (firstLoad) wall.textContent = '';
-    var ids = {}; list.forEach(function (w) { ids[w.id] = 1; });
-    Array.prototype.slice.call(wall.querySelectorAll('.bd-wish')).forEach(function (el) {
-      if (!ids[el.dataset.id]) { el.remove(); delete known[el.dataset.id]; }
+  function fetchWishes(limit, offset){
+    var url = API + '?member=' + encodeURIComponent(member.id) + '&limit=' + limit + '&offset=' + offset + revision;
+    return fetch(url).then(function(r){
+      if (!r.ok) throw new Error('Wishes unavailable');
+      return r.json();
     });
-    var fresh = list.filter(function (w) { return !known[w.id]; });
-    for (var i = fresh.length - 1; i >= 0; i--) {
-      known[fresh[i].id] = 1;
-      wall.insertBefore(card(fresh[i], !firstLoad), wall.firstChild);
+  }
+
+  function load(){
+    var seq = ++request;
+    if (!wall.children.length) wall.textContent = 'Loading wishes…';
+    fetchWishes(6, 0).then(function(d){
+      if (seq !== request) return;
+      byId('bd-count').textContent = d.count;
+      byId('bd-count-label').textContent = d.count === 1 ? 'wish so far' : 'wishes so far';
+      wall.textContent = d.count ? '' : 'Be the first to send a wish!';
+      d.wishes.forEach(function(w){ wall.appendChild(card(w)); });
+    }).catch(function(){
+      if (seq !== request || wall.querySelector('.bd-wish')) return;
+      wall.textContent = 'Could not load wishes. ';
+      var retry = document.createElement('button');
+      retry.className = 'btn tonal'; retry.textContent = 'Retry'; retry.onclick = load;
+      wall.appendChild(retry);
+    });
+  }
+
+  async function showArchive(){
+    var summary = byId('bd-summary'), retry = byId('bd-retry');
+    byId('bd-title').textContent = 'All wishes for ' + member.name;
+    document.title = byId('bd-title').textContent + ' · PixelMusic';
+    byId('bd-back').href = (forced ? '/?birthday' : '/') + '#wishes';
+    retry.hidden = true;
+    archive.textContent = '';
+    summary.textContent = 'Loading wishes…';
+    var offset = 0, seen = new Set();
+    try {
+      // The API caps each response at 300. Keep the entire wall on this page.
+      do {
+        var batch = await fetchWishes(300, offset);
+        batch.wishes.forEach(function(w){
+          if (seen.has(w.id)) return;
+          seen.add(w.id);
+          archive.appendChild(card(w));
+        });
+        offset += batch.wishes.length;
+      } while (batch.wishes.length && offset < batch.count);
+      summary.textContent = seen.size ? seen.size + (seen.size === 1 ? ' wish' : ' wishes') + ' · Newest first' : 'No wishes yet. Be the first to send one!';
+    } catch (err) {
+      summary.textContent = 'Could not load all wishes.';
+      retry.hidden = false;
+      retry.onclick = showArchive;
     }
-    var empty = wall.querySelector('.bd-empty');
-    if (list.length && empty) empty.remove();
-    if (!wall.querySelector('.bd-wish')) emptyState('No wishes yet. Be the first to wish Anshul a happy birthday!');
-    setCount(count);
-    firstLoad = false;
-  }
-  function load() {
-    return fetch(API, { headers: { Accept: 'application/json' } })
-      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
-      .then(function (d) { render(d.wishes || [], d.count || 0); })
-      .catch(function () { if (firstLoad) { emptyState('The wishes wall is warming up. Please check back in a moment.'); firstLoad = false; } });
-  }
-  function refreshTimes() {
-    Array.prototype.forEach.call(wall.querySelectorAll('small[data-ts]'), function (s) {
-      s.textContent = s.dataset.src + ' · ' + ago(+s.dataset.ts);
-    });
-  }
-  function wireWall() {
-    wall = document.getElementById('bd-wall');
-    var started = Date.now();
-    load();
-    // Gentle polling: every 30s while visible, stopping after 20 minutes of one visit.
-    setInterval(function () {
-      if (document.hidden || Date.now() - started > 20 * 60 * 1000) return;
-      load(); refreshTimes();
-    }, 30000);
-    document.addEventListener('visibilitychange', function () { if (!document.hidden) { started = Date.now(); load(); } });
   }
 
   // ---- form
@@ -215,25 +251,24 @@
     var form = document.getElementById('bd-form'), msg = document.getElementById('bd-msg'),
         nameEl = document.getElementById('bd-name'), submit = document.getElementById('bd-submit'),
         statusEl = document.getElementById('bd-status'), counter = document.getElementById('bd-counter');
-    function update() { counter.textContent = msg.value.length + ' / 280'; submit.disabled = msg.value.trim().length < 2; }
+    var sending = false;
+    function update() { counter.textContent = msg.value.length + ' / 280'; submit.disabled = sending || msg.value.trim().length < 2; }
     msg.addEventListener('input', update); update();
     form.addEventListener('submit', function (e) {
       e.preventDefault();
       if (submit.disabled) return;
-      submit.disabled = true; statusEl.className = 'bd-status'; statusEl.textContent = 'Sending…';
+      sending = true; submit.disabled = true; statusEl.className = 'bd-status'; statusEl.textContent = 'Sending…';
       fetch(API, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify({ name: nameEl.value, message: msg.value, platform: 'web', website: document.getElementById('bd-website').value })
+        body: JSON.stringify({ member: member.id, name: nameEl.value, message: msg.value, platform: 'web', website: document.getElementById('bd-website').value })
       }).then(function (r) {
         return r.json().catch(function () { return {}; }).then(function (d) { return { ok: r.ok, d: d }; });
       }).then(function (res) {
         if (!res.ok) throw new Error((res.d && res.d.error) || 'server_error');
         if (res.d.wish) {
-          known[res.d.wish.id] = 1;
-          var empty = wall.querySelector('.bd-empty'); if (empty) empty.remove();
-          wall.insertBefore(card(res.d.wish, true), wall.firstChild);
-          setCount(total + 1);
+          revision = '&after=' + encodeURIComponent(res.d.wish.id);
+          load();
         }
         msg.value = ''; update();
         statusEl.className = 'bd-status ok'; statusEl.textContent = 'Wish sent! Thank you for being part of the surprise. 💌';
@@ -242,7 +277,7 @@
         statusEl.className = 'bd-status err';
         statusEl.textContent = ERRORS[err.message] || 'Couldn’t send your wish. Please check your connection and try again.';
         update();
-      });
+      }).finally(function(){ sending = false; update(); });
     });
   }
 

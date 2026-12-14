@@ -1,6 +1,7 @@
 /* Birthday mode for the PixelMusic landing page. Loaded only while birthday mode is active.
    Uses the page's own tokens (--p, --pc, --sc, .a-* accents, .btn, .filled, .ter). */
-.bd{position:relative;padding-top:12px}
+.bd{position:relative;padding:12px 0;scroll-margin-top:80px}
+.bd [hidden]{display:none!important}
 .bd-hero{position:relative;text-align:center;padding-top:24px;padding-bottom:28px}
 .bd-hero>*{position:relative;z-index:1}
 .bd-hero canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
@@ -12,13 +13,13 @@
 .bd-eyebrow{display:inline-flex;align-items:center;gap:8px;background:var(--pc);color:var(--on-pc);font-weight:700;font-size:.9rem;padding:6px 16px;border-radius:999px;margin-bottom:18px}
 .bd-title{font-weight:850;font-size:clamp(2.1rem,5.6vw,3.8rem);line-height:1.05;letter-spacing:-.02em;max-width:14em;margin:0 auto}
 .bd-title .hl{color:var(--p)}
-.bd-lead{font-size:1.06rem;color:var(--on-sv);margin:18px auto 0;max-width:36em;line-height:1.6}
+.bd-lead{white-space:pre-line;font-size:1.06rem;color:var(--on-sv);margin:18px auto 0;max-width:36em;line-height:1.6}
 .bd-actions{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:10px;margin-top:24px}
 .bd-count{display:inline-flex;align-items:center;gap:10px;padding:6px 18px 6px 6px;border-radius:999px;font-weight:650;background:var(--ac);color:var(--on-ac)}
 .bd-count b{display:inline-grid;place-items:center;min-width:40px;height:40px;padding:0 10px;border-radius:999px;background:var(--ap);color:var(--on-ap);font-weight:850}
-.bd-layout{display:grid;gap:20px;grid-template-columns:1fr;align-items:start}
-@media(min-width:920px){.bd-layout{grid-template-columns:380px 1fr}.bd-side{position:sticky;top:96px}}
-.bd-side{display:flex;flex-direction:column;gap:16px}
+.bd-title,.bd-lead,.bd-sub{overflow-wrap:anywhere}
+.bd-layout{display:grid;gap:20px;grid-template-columns:minmax(0,1fr);align-items:start;padding-bottom:20px}
+@media(min-width:920px){.bd-layout{grid-template-columns:380px minmax(0,1fr)}}
 .bd-panel{background:var(--sc);border-radius:32px;padding:22px;text-align:left}
 .bd-panel h3{font-weight:800;font-size:1.3rem;line-height:1.2;display:flex;align-items:center;gap:12px;margin:0}
 .bd-dot{display:inline-grid;place-items:center;width:42px;height:42px;border-radius:14px;background:var(--ac);color:var(--on-ac);font-size:20px}
@@ -41,9 +42,14 @@ html[data-theme="dark"] .bd-status.err{color:#ffb4ab}html[data-theme="dark"] .bd
 .bd-live i{width:9px;height:9px;border-radius:50%;background:#3ccf6e;animation:bd-ping 2s infinite}
 @keyframes bd-ping{0%{box-shadow:0 0 0 0 rgba(60,207,110,.6)}70%,100%{box-shadow:0 0 0 10px rgba(60,207,110,0)}}
 .bd-wall{columns:1;column-gap:14px}
+.bd-wall .bd-wish{margin-bottom:14px}
+#bd-wall .bd-wish p{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+@media(max-width:619px){#bd-wall .bd-wish:nth-child(n+3){display:none}}
 @media(min-width:620px){.bd-wall{columns:2}}
+@media(min-width:620px) and (max-width:1179px){#bd-wall .bd-wish:nth-child(n+5){display:none}}
 @media(min-width:1180px){.bd-wall{columns:3}}
-.bd-wish{break-inside:avoid;background:var(--ac);color:var(--on-ac);border-radius:28px;padding:18px 18px 16px;margin:0 0 14px;display:flex;flex-direction:column;gap:12px;text-align:left;transition:border-radius .25s,transform .2s}
+.bd-more{text-align:center}
+.bd-wish{break-inside:avoid;background:var(--ac);color:var(--on-ac);border-radius:28px;padding:18px 18px 16px;min-width:0;display:flex;flex-direction:column;gap:12px;text-align:left;transition:border-radius .25s,transform .2s}
 .bd-wish:nth-child(3n+1){border-radius:28px 28px 28px 10px}.bd-wish:nth-child(3n+2){border-radius:10px 28px 28px 28px}
 .bd-wish:hover{border-radius:20px;transform:translateY(-2px)}
 .bd-wish p{margin:0;font-size:1.02rem;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
@@ -52,11 +58,5 @@ html[data-theme="dark"] .bd-status.err{color:#ffb4ab}html[data-theme="dark"] .bd
 .bd-who-t{display:flex;flex-direction:column;min-width:0;line-height:1.25}
 .bd-who-t b{font-weight:750;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .bd-who-t small{font-size:.78rem;opacity:.8}
-.bd-wish.new{animation:bd-pop .5s cubic-bezier(.2,1.4,.4,1)}
-@keyframes bd-pop{from{transform:scale(.85);opacity:0}}
-.bd-empty{column-span:all;break-inside:avoid;display:block;background:var(--sc);border-radius:32px;padding:40px 24px;text-align:center;color:var(--on-sv)}
-.bd-empty span{font-size:44px;display:block;margin-bottom:10px}
-.bd-skel{height:120px;border-radius:28px;background:var(--sc-high);margin:0 0 14px;break-inside:avoid;animation:bd-sh 1.4s ease-in-out infinite}
-@keyframes bd-sh{50%{opacity:.5}}
 #menu a.bd-nav{font-weight:750}
 @media (prefers-reduced-motion: reduce){.bd *,.bd *::before,.bd *::after{animation:none!important;transition:none!important}}
