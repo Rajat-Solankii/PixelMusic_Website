@@ -16,6 +16,10 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:500 1rem/1.5 "Google Sans Flex",system-ui,sans-serif}
 main{max-width:1180px;margin:auto;padding:24px clamp(16px,4vw,32px) 52px}
 nav{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;font-weight:800}
+@media(max-width:1024px){
+main{padding-top:0}
+nav{position:sticky;top:0;z-index:10;padding:calc(12px + env(safe-area-inset-top,0px)) 0 12px;background:var(--bg)}
+}
 a,button{font:inherit;color:var(--p);background:var(--bg);padding:10px 18px;border:1px solid;border-radius:24px;text-decoration:none;cursor:pointer}
 a:hover,button:hover{background:var(--p);color:var(--bg)}
 header{text-align:center;margin:36px auto 32px}
