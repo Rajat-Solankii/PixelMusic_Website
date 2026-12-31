@@ -303,6 +303,46 @@ html[data-theme="dark"] .banner-warn code{background:rgba(255,255,255,.12)}
   gap:16px;
 }
 
+/* System Status (Cloudflare + Render) */
+.sys-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
+  gap:14px;
+}
+.sys-card{
+  background:var(--sc);
+  border:1px solid var(--outline-v);
+  border-radius:var(--r-md);
+  padding:16px 18px;
+  display:flex;flex-direction:column;gap:12px;
+}
+.sys-head{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+}
+.sys-title-wrap{display:flex;align-items:center;gap:10px;min-width:0}
+.sys-title{font-size:.98rem;font-weight:600;color:var(--on-bg);line-height:1.2}
+.sys-sub{font-size:.78rem;font-weight:400;color:var(--on-sv);margin-top:2px}
+.sys-dot{width:8px;height:8px;border-radius:999px;background:currentColor;flex:0 0 auto}
+.sys-rows{display:flex;flex-direction:column;gap:7px}
+.sys-row{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  font-size:.84rem;line-height:1.35;
+}
+.sys-k{color:var(--on-sv);font-weight:400}
+.sys-v{
+  color:var(--on-bg);font-weight:500;text-align:right;
+  font-variant-numeric:tabular-nums;
+  overflow-wrap:anywhere;
+}
+.sys-v.ok{color:var(--on-ok-c)}
+.sys-v.warn{color:var(--on-warn-c)}
+.sys-v.err{color:var(--on-err-c)}
+.sys-err{
+  background:var(--err-c);color:var(--on-err-c);
+  border-radius:10px;padding:8px 11px;
+  font-size:.8rem;font-weight:500;overflow-wrap:anywhere;
+}
+
 /* Buttons (M3 Expressive pills) */
 .btn{
   appearance:none;border:0;border-radius:999px;
@@ -639,6 +679,19 @@ html[data-theme="dark"] .banner-warn code{background:rgba(255,255,255,.12)}
       <!-- TAB: Overview -->
       <section class="panel" id="tab-overview">
         <div class="kpi-grid" id="kpiGrid"></div>
+
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2 class="h-sec">System Status</h2>
+              <p class="sub" id="sysSub">Live uptime for Cloudflare Worker, D1 &amp; Render Helper</p>
+            </div>
+            <button class="btn btn-tonal btn-sm" type="button" id="sysRefreshBtn">
+              <svg class="ic ic-sm"><use href="#i-refresh"/></svg> Check now
+            </button>
+          </div>
+          <div class="sys-grid" id="sysGrid"></div>
+        </div>
 
         <div class="card">
           <div class="row-between">
@@ -1663,10 +1716,124 @@ html[data-theme="dark"] .banner-warn code{background:rgba(255,255,255,.12)}
     $('betaModeDesc').textContent = desc;
   }
 
+  function fmtDur(ms){
+    var s = Math.max(0, Math.floor((ms || 0) / 1000));
+    if (s < 60) return s + 's';
+    var d = Math.floor(s / 86400);
+    var h = Math.floor((s % 86400) / 3600);
+    var m = Math.floor((s % 3600) / 60);
+    var rem = s % 60;
+    if (d > 0) return h > 0 ? d + 'd ' + h + 'h' : d + 'd';
+    if (h > 0) return m > 0 ? h + 'h ' + m + 'm' : h + 'h';
+    return rem > 0 ? m + 'm ' + rem + 's' : m + 'm';
+  }
+
+  function statusBadge(label, tone){
+    return el('span', { class: 'badge ' + tone }, [
+      el('span', { class: 'sys-dot', 'aria-hidden': 'true' }),
+      document.createTextNode(label)
+    ]);
+  }
+
+  function sysRow(k, v, cls){
+    return el('div', { class: 'sys-row' }, [
+      el('span', { class: 'sys-k', text: k }),
+      el('span', { class: 'sys-v' + (cls ? ' ' + cls : ''), text: v })
+    ]);
+  }
+
+  function renderSystemStatus(infra){
+    var box = $('sysGrid');
+    var sub = $('sysSub');
+    if (!box) return;
+    box.textContent = '';
+    if (!infra || !infra.cloudflare || !infra.render) {
+      box.appendChild(renderEmpty('i-bolt', 'Redeploy the Cloudflare Worker to see live uptime metrics.'));
+      return;
+    }
+    var now = infra.checkedAt || Date.now();
+    if (sub) sub.textContent = 'Updated ' + new Date(now).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }) + ' · Auto-refreshes every 30s';
+
+    var cf = infra.cloudflare;
+    var cfRows = [
+      sysRow('Storage', cf.storageBackend === 'd1' ? ('D1 SQL' + (cf.storageRows !== null && cf.storageRows !== undefined ? ' · ' + cf.storageRows + ' rows' : '')) : 'KV'),
+      sysRow('DB Latency', cf.storageLatencyMs !== null && cf.storageLatencyMs !== undefined ? cf.storageLatencyMs + ' ms' : 'n/a'),
+      sysRow('Worker Time', (cf.workerLatencyMs !== null && cf.workerLatencyMs !== undefined ? cf.workerLatencyMs : 0) + ' ms'),
+      sysRow('Keep-Alive Cron', cf.cronSchedule ? 'Every 10 min' : 'Off'),
+      sysRow('AI Chatbot', cf.aiEnabled ? (infra.render.groqOnRender ? 'On (Render)' : 'On (Worker fallback)') : 'Off')
+    ];
+    box.appendChild(el('div', { class: 'sys-card' }, [
+      el('div', { class: 'sys-head' }, [
+        el('div', { class: 'sys-title-wrap' }, [
+          el('div', { class: 'kpi-ic ok' }, svgIcon('i-bolt', 'ic ic-sm')),
+          el('div', {}, [
+            el('div', { class: 'sys-title', text: 'Cloudflare Worker & D1' }),
+            el('div', { class: 'sys-sub', text: 'Edge webhook, Mini App & database' })
+          ])
+        ]),
+        statusBadge('Online', 'badge-ok')
+      ]),
+      el('div', { class: 'sys-rows' }, cfRows)
+    ]));
+
+    var rd = infra.render;
+    var rdTone = rd.status === 'up' ? 'badge-ok' : rd.status === 'down' ? 'badge-err' : 'badge-warn';
+    var rdLabel = rd.status === 'up' ? 'Online' : rd.status === 'down' ? 'Down' : 'Not set';
+    var rdIcCls = rd.status === 'up' ? 'ok' : rd.status === 'down' ? 'err' : 'warn';
+    var rdRows = [];
+    if (rd.configured) {
+      rdRows.push(sysRow('Latency', rd.latencyMs !== null && rd.latencyMs !== undefined ? (rd.httpStatus ? 'HTTP ' + rd.httpStatus + ' · ' : '') + rd.latencyMs + ' ms' : 'n/a'));
+      rdRows.push(sysRow('Process Uptime', rd.uptimeSec !== null && rd.uptimeSec !== undefined ? fmtDur(rd.uptimeSec * 1000) : 'n/a'));
+      if (rd.monitoredStatus === 'up' && rd.upSince) {
+        rdRows.push(sysRow('Monitored Up', fmtDur(now - rd.upSince), 'ok'));
+      } else if (rd.monitoredStatus === 'down' && rd.downSince) {
+        rdRows.push(sysRow('Monitored Down', fmtDur(now - rd.downSince), 'err'));
+      }
+      if (rd.memoryMb !== null && rd.memoryMb !== undefined) {
+        rdRows.push(sysRow('Memory', rd.memoryMb + ' MB' + (rd.nodeVersion ? ' · ' + rd.nodeVersion : '')));
+      }
+      if (rd.desktopCacheCount !== null || rd.supportersCacheCount !== null) {
+        rdRows.push(sysRow('RAM Caches', 'Desktop: ' + (rd.desktopCacheCount || 0) + ' · Supporters: ' + (rd.supportersCacheCount || 0)));
+      }
+      if (rd.aiOffloadEnabled) {
+        rdRows.push(sysRow('Groq on Render', rd.groqOnRender === true ? 'Active' : rd.groqOnRender === false ? 'Missing GROQ_API_KEY' : 'Unknown', rd.groqOnRender === true ? 'ok' : rd.groqOnRender === false ? 'warn' : ''));
+        if (rd.aiCacheEntries !== null && rd.aiCacheEntries !== undefined) {
+          rdRows.push(sysRow('AI RAM State', 'cache ' + rd.aiCacheEntries + ' · ctx ' + (rd.aiHistoryEntries || 0) + ' · rl ' + (rd.aiRateLimitUsers || 0)));
+        }
+      } else {
+        rdRows.push(sysRow('AI Offload', 'Waiting for secret', 'warn'));
+      }
+    } else {
+      rdRows.push(sysRow('Status', 'Set RENDER_HEALTH_URL on Worker'));
+    }
+    var rdChildren = [
+      el('div', { class: 'sys-head' }, [
+        el('div', { class: 'sys-title-wrap' }, [
+          el('div', { class: 'kpi-ic ' + rdIcCls }, svgIcon('i-shield', 'ic ic-sm')),
+          el('div', {}, [
+            el('div', { class: 'sys-title', text: 'Render Helper' }),
+            el('div', { class: 'sys-sub', text: rd.url ? rd.url.replace(/^https?:\/\//i, '') : 'Offload cache & AI service' })
+          ])
+        ]),
+        statusBadge(rdLabel, rdTone)
+      ]),
+      el('div', { class: 'sys-rows' }, rdRows)
+    ];
+    if (rd.lastError && rd.status === 'down') {
+      rdChildren.push(el('div', { class: 'sys-err', text: 'Error: ' + rd.lastError }));
+    }
+    box.appendChild(el('div', { class: 'sys-card' }, rdChildren));
+  }
+
   function loadOverview(silent){
     if (!silent) {
       $('kpiGrid').innerHTML = '';
       for (var i = 0; i < 6; i++) $('kpiGrid').appendChild(el('div', { class: 'skeleton' }));
+      if ($('sysGrid')) {
+        $('sysGrid').innerHTML = '';
+        $('sysGrid').appendChild(el('div', { class: 'skeleton', style: 'height:150px' }));
+        $('sysGrid').appendChild(el('div', { class: 'skeleton', style: 'height:150px' }));
+      }
     }
     return botApi('overview').then(function(d){
       moderatedChats = d.moderatedChats || [];
@@ -1674,6 +1841,7 @@ html[data-theme="dark"] .banner-warn code{background:rgba(255,255,255,.12)}
       badgeCounts.pendingBetaRequests = d.counts.pendingBetaRequests || 0;
       updateBadges();
       setBetaSegState(d.betaApprovalRequired);
+      renderSystemStatus(d.infrastructure);
 
       var kpis = [
         { lbl: 'Bot Users', val: d.counts.users, ic: 'i-users', cls: '', go: 'users' },
@@ -1723,6 +1891,10 @@ html[data-theme="dark"] .banner-warn code{background:rgba(255,255,255,.12)}
     }).catch(function(err){
       if (err.message === 'bot_not_connected' || err.message === 'admin_api_not_configured') {
         $('kpiGrid').textContent = '';
+        if ($('sysGrid')) {
+          $('sysGrid').textContent = '';
+          $('sysGrid').appendChild(renderEmpty('i-warn', 'Connect ADMIN_API_SECRET to view Cloudflare & Render uptime.'));
+        }
         $('ovTickets').textContent = '';
         $('ovBetaReqs').textContent = '';
         $('ovTickets').appendChild(renderEmpty('i-warn', 'Connect ADMIN_API_SECRET to view live bot feedback.'));
@@ -1748,6 +1920,11 @@ html[data-theme="dark"] .banner-warn code{background:rgba(255,255,255,.12)}
   });
 
   $('ovQuickMod').addEventListener('click', openQuickModModal);
+  if ($('sysRefreshBtn')) {
+    $('sysRefreshBtn').addEventListener('click', function(){
+      loadOverview(false).then(function(){ toast('System status updated'); });
+    });
+  }
 
   // ── FEEDBACK ──────────────────────────────────────────────────────────────
   var CAT_META = {
