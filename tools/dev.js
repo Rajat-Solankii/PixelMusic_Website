@@ -32,7 +32,7 @@ http.createServer((req, res) => {
   // Serve only public site files, never environment files or backend source.
   const file = url.pathname.replace(/\/$/, "/index.html");
   const type = types[path.extname(file)];
-  if (!type || !/^\/(index\.html|stats\.json|(?:admin|assets|birthday|wishes|listen|_discord)\/[\w./-]+)$/.test(file)) {
+  if (!type || !/^\/(index\.html|stats\.json|(?:admin|assets|birthday|wishes|listen|wrapped|_discord)\/[\w./-]+)$/.test(file)) {
     return res.writeHead(404).end();
   }
   fs.readFile(path.join(__dirname, "..", file), (err, data) => {
