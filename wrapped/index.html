@@ -116,15 +116,42 @@ body{
   display:block;
   height:auto;
 }
-.sh-a{width:clamp(220px,38vw,460px);right:-90px;top:-80px;fill:var(--shape-a);opacity:.55}
-.sh-b{width:clamp(180px,28vw,340px);left:-80px;bottom:-70px;fill:var(--shape-b);opacity:.6}
-.sh-c{width:clamp(80px,12vw,140px);left:12vw;top:14vh;fill:var(--shape-c);opacity:.75}
+.sh-a{width:clamp(220px,38vw,460px);right:-90px;top:-80px;fill:var(--shape-a);opacity:.72;transform-origin:center;will-change:transform}
+.sh-b{width:clamp(180px,28vw,340px);left:-80px;bottom:-70px;fill:var(--shape-b);opacity:.75;transform-origin:center;will-change:transform}
+.sh-c{width:clamp(84px,13vw,150px);left:11vw;top:13vh;fill:var(--shape-c);opacity:.85;transform-origin:center;will-change:transform}
+.sh-d{width:clamp(68px,10vw,120px);right:10vw;bottom:14vh;fill:var(--sec-c);opacity:.78;transform-origin:center;will-change:transform}
+.badge svg{transform-origin:center;will-change:transform}
 @media (prefers-reduced-motion:no-preference){
-  .sh-a{animation:spin 72s linear infinite}
-  .sh-b{animation:spin 58s linear infinite reverse}
+  .sh-a{animation:drift-a 16s ease-in-out infinite}
+  .sh-b{animation:drift-b 19s ease-in-out infinite}
+  .sh-c{animation:drift-c 13s ease-in-out infinite}
+  .sh-d{animation:drift-d 15s ease-in-out infinite}
+  .badge svg{animation:spin 22s linear infinite}
   .card{animation:enter .38s cubic-bezier(.2,.9,.25,1) both}
 }
 @keyframes spin{to{transform:rotate(360deg)}}
+@keyframes drift-a{
+  0%{transform:translate3d(0,0,0) rotate(0deg)}
+  33%{transform:translate3d(-24px,28px,0) rotate(120deg)}
+  66%{transform:translate3d(18px,16px,0) rotate(240deg)}
+  100%{transform:translate3d(0,0,0) rotate(360deg)}
+}
+@keyframes drift-b{
+  0%{transform:translate3d(0,0,0) rotate(0deg)}
+  33%{transform:translate3d(28px,-22px,0) rotate(-120deg)}
+  66%{transform:translate3d(14px,-34px,0) rotate(-240deg)}
+  100%{transform:translate3d(0,0,0) rotate(-360deg)}
+}
+@keyframes drift-c{
+  0%{transform:translate3d(0,0,0) rotate(0deg) scale(1)}
+  50%{transform:translate3d(26px,32px,0) rotate(180deg) scale(1.08)}
+  100%{transform:translate3d(0,0,0) rotate(360deg) scale(1)}
+}
+@keyframes drift-d{
+  0%{transform:translate3d(0,0,0) rotate(0deg) scale(1)}
+  50%{transform:translate3d(-24px,-26px,0) rotate(-180deg) scale(1.1)}
+  100%{transform:translate3d(0,0,0) rotate(-360deg) scale(1)}
+}
 @keyframes enter{from{opacity:0;transform:translateY(14px) scale(.985)}}
 
 main{
@@ -146,6 +173,7 @@ main{
   margin:0 auto 18px;
   display:grid;
   place-items:center;
+  cursor:pointer;
 }
 .badge svg{
   position:absolute;
@@ -277,7 +305,8 @@ a.btn svg{width:19px;height:19px;fill:currentColor;flex:none}
 }
 @media (max-width:420px){
   .card{padding:26px 18px 22px;border-radius:28px}
-  .sh-c{display:none}
+  .sh-c{left:6vw;top:6vh;width:64px}
+  .sh-d{display:none}
 }
 </style>
 <script src="/assets/site/shapes.js" defer></script>
@@ -287,6 +316,7 @@ a.btn svg{width:19px;height:19px;fill:currentColor;flex:none}
   <svg class="sh-a" viewBox="0 0 2 2"><g transform="translate(1 1)"><path id="bg-a"/></g></svg>
   <svg class="sh-b" viewBox="0 0 2 2"><g transform="translate(1 1)"><path id="bg-b"/></g></svg>
   <svg class="sh-c" viewBox="0 0 2 2"><g transform="translate(1 1)"><path id="bg-c"/></g></svg>
+  <svg class="sh-d" viewBox="0 0 2 2"><g transform="translate(1 1)"><path id="bg-d"/></g></svg>
 </div>
 
 <main>
@@ -374,34 +404,65 @@ a.btn svg{width:19px;height:19px;fill:currentColor;flex:none}
     titleEl.textContent = heading;
     subEl.textContent = body;
     dlBtn.className = "btn primary";
+    openBtn.className = "btn tonal";
+    openBtn.hidden = false;
+    allDlBtn.hidden = false;
     if (isAndroid) {
-      openBtn.className = "btn tonal";
       dlLabel.textContent = "Download or update PixelMusic";
     } else {
-      openBtn.hidden = true;
-      allDlBtn.hidden = false;
       dlLabel.textContent = "Download for Android";
     }
   }
 
-  function paintShapes() {
+  function startShapes() {
     if (!window.PM) return;
-    var map = {
-      "badge-shape": "cookie9",
-      "bg-a": "sunny",
-      "bg-b": "flower",
-      "bg-c": "clover"
-    };
-    Object.keys(map).forEach(function (id) {
-      var el = document.getElementById(id);
-      if (el) el.setAttribute("d", window.PM.pathOf(window.PM.rad(map[id])));
+    var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var specs = [
+      { id: "badge-shape", seq: ["cookie9", "sunny", "flower", "burst", "cookie12"], every: 3800, dur: 900 },
+      { id: "bg-a", seq: ["sunny", "burst", "gem", "cookie12", "flower"], every: 4200, dur: 1100 },
+      { id: "bg-b", seq: ["flower", "clover", "cookie9", "sunny"], every: 4800, dur: 1200 },
+      { id: "bg-c", seq: ["clover", "pent", "squircle", "gem"], every: 3600, dur: 950 },
+      { id: "bg-d", seq: ["gem", "sunny", "clover", "burst"], every: 4500, dur: 1050 }
+    ];
+    specs.forEach(function (spec) {
+      var el = document.getElementById(spec.id);
+      if (!el) return;
+      var idx = 0;
+      var morph = new window.PM.Morph(el, spec.seq[0]);
+      morph.to(spec.seq[0], 0);
+      if (reduced) return;
+      setInterval(function () {
+        if (document.hidden) return;
+        idx = (idx + 1) % spec.seq.length;
+        morph.to(spec.seq[idx], spec.dur);
+      }, spec.every);
+      if (spec.id === "badge-shape") {
+        var badge = el.closest(".badge");
+        if (badge) {
+          badge.addEventListener("click", function () {
+            idx = (idx + 1) % spec.seq.length;
+            morph.to(spec.seq[idx], 550);
+          });
+        }
+      }
     });
   }
   if (window.PM) {
-    paintShapes();
+    startShapes();
   } else {
-    window.addEventListener("DOMContentLoaded", paintShapes, { once: true });
+    window.addEventListener("DOMContentLoaded", startShapes, { once: true });
   }
+
+  var safePath = "/wrapped";
+  var canonicalUrl = "https://" + SITE_HOST + safePath + cleanQuery(false);
+  var intentUrl = "intent://" + SITE_HOST + safePath + cleanQuery(false) +
+    "#Intent;scheme=https;package=" + APP_PKG +
+    ";S.browser_fallback_url=" +
+    encodeURIComponent("https://" + SITE_HOST + safePath + cleanQuery(true)) +
+    ";end";
+
+  openBtn.href = intentUrl;
+  dlBtn.href = RELEASES_URL;
 
   if (!isAndroid) {
     var msg = isIOS
@@ -412,19 +473,29 @@ a.btn svg{width:19px;height:19px;fill:currentColor;flex:none}
       platformNote.textContent = "Scanning or opening this link on an Android phone with PixelMusic jumps straight into your recap.";
       platformNote.hidden = false;
     }
-    dlBtn.href = RELEASES_URL;
+    openBtn.addEventListener("click", function (e) {
+      e.preventDefault();
+      var copied = false;
+      function showDesktopHint() {
+        statusEl.classList.add("warn");
+        statusText.textContent = copied ? "Link copied for your phone" : "Open on Android phone";
+        platformNote.textContent = copied
+          ? "Copied " + canonicalUrl + " — open it on your Android phone with PixelMusic installed to jump straight into Wrapped."
+          : "App links only launch on Android phones. Open " + canonicalUrl + " on your phone (or download the Android APK above).";
+        platformNote.hidden = false;
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(canonicalUrl).then(function () {
+          copied = true;
+          showDesktopHint();
+        }, showDesktopHint);
+      } else {
+        showDesktopHint();
+      }
+    });
     return;
   }
 
-  var safePath = "/wrapped";
-  var intentUrl = "intent://" + SITE_HOST + safePath + cleanQuery(false) +
-    "#Intent;scheme=https;package=" + APP_PKG +
-    ";S.browser_fallback_url=" +
-    encodeURIComponent("https://" + SITE_HOST + safePath + cleanQuery(true)) +
-    ";end";
-
-  openBtn.href = intentUrl;
-  dlBtn.href = RELEASES_URL;
   allDlBtn.hidden = false;
 
   if (isFallback) {
