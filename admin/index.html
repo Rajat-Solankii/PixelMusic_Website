@@ -1,0 +1,2573 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Admin Dashboard · PixelMusic</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/site/favicon-32.png">
+<link rel="preload" href="/assets/site/gflex.woff2" as="font" type="font/woff2" crossorigin>
+<script>(function(){try{var t=localStorage.getItem('pm-theme');if(t!=='dark'&&t!=='light')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.setAttribute('data-theme',t)}catch(e){document.documentElement.setAttribute('data-theme','light')}})()</script>
+<style>
+@font-face{font-family:"Google Sans Flex";src:url(/assets/site/gflex.woff2) format("woff2");font-weight:400 850;font-style:normal;font-display:swap}
+
+:root{
+  color-scheme:light;
+  /* PixelMusic Blue Material 3 tonal palette (flat solid colors, zero gradients) */
+  --bg:#f4f8fd;
+  --on-bg:#14202e;
+  --on-sv:#4e6176;
+  --sc-lowest:#ffffff;
+  --sc-low:#f8fbff;
+  --sc:#edf3fb;
+  --sc-high:#e2ecf8;
+  --sc-highest:#d6e3f4;
+  --outline:#6a7e95;
+  --outline-v:#c1d0e3;
+  --p:#0b78d1;
+  --on-p:#ffffff;
+  --pc:#d4e8ff;
+  --on-pc:#073a6b;
+  --sec-c:#dceafa;
+  --on-sec-c:#1b3c5d;
+  --ter-c:#d3f1eb;
+  --on-ter-c:#0a4b44;
+  --ok-c:#c6f0cc;
+  --on-ok-c:#164a22;
+  --warn-c:#fde8b2;
+  --on-warn-c:#5c3f00;
+  --err:#b3261e;
+  --err-c:#ffdad6;
+  --on-err-c:#690005;
+  --r-xs:10px;
+  --r-sm:14px;
+  --r-md:20px;
+  --r-lg:28px;
+  --r-xl:32px;
+  --rail-w:256px;
+}
+
+html[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#0d131a;
+  --on-bg:#e5eef8;
+  --on-sv:#9bb0c8;
+  --sc-lowest:#0a0f15;
+  --sc-low:#121922;
+  --sc:#17202b;
+  --sc-high:#1e2937;
+  --sc-highest:#263344;
+  --outline:#6c819b;
+  --outline-v:#354659;
+  --p:#6cb8ff;
+  --on-p:#05294a;
+  --pc:#16426d;
+  --on-pc:#d4e9ff;
+  --sec-c:#20344b;
+  --on-sec-c:#c8ddf6;
+  --ter-c:#173d39;
+  --on-ter-c:#bcece3;
+  --ok-c:#1e4728;
+  --on-ok-c:#c1efc7;
+  --warn-c:#513e14;
+  --on-warn-c:#fde2a1;
+  --err:#ffb4ab;
+  --err-c:#692422;
+  --on-err-c:#ffdad6;
+}
+
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;min-height:100%}
+body{
+  background:var(--bg);
+  color:var(--on-bg);
+  font:400 15px/1.48 "Google Sans Flex",system-ui,-apple-system,sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--p);text-decoration:none}
+a:hover{text-decoration:underline}
+[hidden]{display:none!important}
+
+/* Icons */
+.ic{width:20px;height:20px;fill:currentColor;flex:0 0 auto;display:block}
+.ic-sm{width:16px;height:16px}
+.ic-lg{width:24px;height:24px}
+
+/* Typography helpers */
+.h-page{font-size:clamp(1.45rem,2.4vw,1.95rem);font-weight:800;letter-spacing:-.02em;line-height:1.15;margin:0}
+.h-sec{font-size:1.08rem;font-weight:750;letter-spacing:-.01em;margin:0}
+.sub{color:var(--on-sv);font-size:.92rem;margin:4px 0 0;line-height:1.45}
+.muted{color:var(--on-sv);font-size:.86rem}
+.mono{font-variant-numeric:tabular-nums;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.82rem}
+
+/* Lock Screen */
+.lock-screen{
+  min-height:100dvh;
+  display:grid;
+  place-items:center;
+  padding:24px 16px;
+}
+.lock-card{
+  width:min(100%,420px);
+  background:var(--sc-low);
+  border:1px solid var(--outline-v);
+  border-radius:var(--r-xl);
+  padding:32px 26px 28px;
+  text-align:center;
+}
+.lock-logo{
+  width:68px;height:68px;border-radius:22px;object-fit:cover;display:block;margin:0 auto 14px;
+  border:2px solid var(--pc);
+}
+.lock-eyebrow{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:5px 12px;border-radius:999px;
+  background:var(--pc);color:var(--on-pc);
+  font-size:.76rem;font-weight:700;margin-bottom:12px;
+}
+.lock-form{display:flex;flex-direction:column;gap:12px;margin-top:20px}
+.lock-err{color:var(--err);font-weight:650;font-size:.88rem;min-height:1.3em;margin:2px 0 0}
+.lock-top-actions{position:fixed;top:16px;right:16px;display:flex;gap:8px}
+
+/* App Shell */
+.shell{
+  display:grid;
+  grid-template-columns:var(--rail-w) minmax(0,1fr);
+  min-height:100dvh;
+}
+
+/* Desktop Sidebar / M3 Navigation Drawer */
+.rail{
+  position:sticky;top:0;height:100dvh;
+  background:var(--sc-low);
+  border-right:1px solid var(--outline-v);
+  display:flex;flex-direction:column;
+  padding:18px 14px 16px;
+  gap:8px;
+  overflow-y:auto;
+}
+.brand{
+  display:flex;align-items:center;gap:12px;
+  padding:8px 10px 16px;
+  text-decoration:none;color:var(--on-bg);
+}
+.brand img{width:40px;height:40px;border-radius:14px;object-fit:cover;flex:0 0 auto}
+.brand-t{display:flex;flex-direction:column;line-height:1.15;min-width:0}
+.brand-t strong{font-size:1.02rem;font-weight:800;letter-spacing:-.01em}
+.brand-t span{font-size:.76rem;color:var(--on-sv);font-weight:600}
+
+.nav-list{display:flex;flex-direction:column;gap:4px;flex:1 1 auto}
+.nav-btn{
+  appearance:none;border:0;background:transparent;color:var(--on-sv);
+  display:flex;align-items:center;gap:12px;width:100%;
+  padding:11px 14px;border-radius:999px;
+  font-size:.93rem;font-weight:650;cursor:pointer;text-align:left;
+  transition:background .16s ease,color .16s ease;
+}
+.nav-btn:hover{background:var(--sc-high);color:var(--on-bg)}
+.nav-btn.active{background:var(--pc);color:var(--on-pc);font-weight:750}
+.nav-label{flex:1 1 auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nav-badge{
+  min-width:22px;height:22px;padding:0 7px;border-radius:999px;
+  display:inline-flex;align-items:center;justify-content:center;
+  font-size:.74rem;font-weight:750;background:var(--p);color:var(--on-p);
+}
+.nav-btn.active .nav-badge{background:var(--on-pc);color:var(--pc)}
+.nav-badge.zero{display:none}
+.rail-foot{
+  border-top:1px solid var(--outline-v);
+  padding-top:12px;display:flex;flex-direction:column;gap:6px;
+}
+.rail-mini{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+}
+
+/* Main Area */
+.main{display:flex;flex-direction:column;min-width:0}
+.topbar{
+  position:sticky;top:0;z-index:20;
+  background:var(--bg);
+  border-bottom:1px solid var(--outline-v);
+  padding:14px 24px;
+  display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+}
+.topbar-l{display:flex;align-items:center;gap:12px;min-width:0}
+.topbar-logo{display:none;width:34px;height:34px;border-radius:11px;object-fit:cover}
+.topbar-r{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.content{
+  padding:22px 24px 48px;
+  width:min(100%,1160px);
+  margin:0 auto;
+}
+.panel{display:flex;flex-direction:column;gap:18px}
+
+/* Bottom Navigation (mobile/tablet) */
+.bnav{
+  display:none;
+  position:fixed;left:0;right:0;bottom:0;z-index:30;
+  background:var(--sc-low);
+  border-top:1px solid var(--outline-v);
+  padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));
+  overflow-x:auto;
+  scrollbar-width:none;
+  gap:2px;
+}
+.bnav::-webkit-scrollbar{display:none}
+.bnav-btn{
+  appearance:none;border:0;background:transparent;color:var(--on-sv);
+  flex:1 0 64px;min-width:64px;
+  display:flex;flex-direction:column;align-items:center;gap:3px;
+  padding:5px 4px;border-radius:14px;cursor:pointer;
+  font-size:.7rem;font-weight:650;position:relative;
+}
+.bnav-pill{
+  width:50px;height:28px;border-radius:999px;
+  display:grid;place-items:center;transition:background .16s ease;
+}
+.bnav-btn.active{color:var(--on-bg);font-weight:750}
+.bnav-btn.active .bnav-pill{background:var(--pc);color:var(--on-pc)}
+.bnav-dot{
+  position:absolute;top:2px;right:calc(50% - 26px);
+  min-width:17px;height:17px;padding:0 5px;border-radius:999px;
+  background:var(--p);color:var(--on-p);font-size:.66rem;font-weight:800;
+  display:inline-flex;align-items:center;justify-content:center;
+}
+.bnav-dot.zero{display:none}
+
+/* Cards & Surfaces */
+.card{
+  background:var(--sc-low);
+  border:1px solid var(--outline-v);
+  border-radius:var(--r-lg);
+  padding:20px;
+}
+.card-tonal{
+  background:var(--sc);
+  border-radius:var(--r-lg);
+  padding:18px 20px;
+}
+.card-head{
+  display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  margin-bottom:14px;
+}
+.banner-warn{
+  background:var(--warn-c);color:var(--on-warn-c);
+  border-radius:var(--r-md);padding:16px 18px;
+  display:flex;gap:12px;align-items:flex-start;
+}
+.banner-warn code{
+  background:rgba(0,0,0,.1);padding:2px 6px;border-radius:6px;font-size:.82rem;
+}
+html[data-theme="dark"] .banner-warn code{background:rgba(255,255,255,.12)}
+.banner-info{
+  background:var(--sec-c);color:var(--on-sec-c);
+  border-radius:var(--r-md);padding:12px 16px;
+  display:flex;gap:10px;align-items:center;font-size:.88rem;
+}
+
+/* KPI Grid */
+.kpi-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(160px,1fr));
+  gap:12px;
+}
+.kpi{
+  background:var(--sc);
+  border-radius:var(--r-md);
+  padding:16px 16px 15px;
+  display:flex;flex-direction:column;gap:8px;
+  cursor:pointer;border:1px solid transparent;text-align:left;
+  transition:border-color .16s ease,background .16s ease;
+}
+.kpi:hover{border-color:var(--p);background:var(--sc-high)}
+.kpi-top{display:flex;align-items:center;justify-content:space-between;gap:8px;color:var(--on-sv)}
+.kpi-ic{
+  width:34px;height:34px;border-radius:12px;
+  display:grid;place-items:center;
+  background:var(--pc);color:var(--on-pc);
+}
+.kpi-ic.ok{background:var(--ok-c);color:var(--on-ok-c)}
+.kpi-ic.warn{background:var(--warn-c);color:var(--on-warn-c)}
+.kpi-ic.err{background:var(--err-c);color:var(--on-err-c)}
+.kpi-ic.ter{background:var(--ter-c);color:var(--on-ter-c)}
+.kpi-val{font-size:1.75rem;font-weight:800;letter-spacing:-.025em;line-height:1;font-variant-numeric:tabular-nums}
+.kpi-lbl{font-size:.84rem;font-weight:650;color:var(--on-sv)}
+
+/* 2-col dashboard row */
+.split-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(320px,1fr));
+  gap:16px;
+}
+
+/* Buttons (M3 Expressive pills) */
+.btn{
+  appearance:none;border:0;border-radius:999px;
+  min-height:40px;padding:0 18px;
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  font-size:.88rem;font-weight:700;cursor:pointer;white-space:nowrap;
+  transition:background .15s ease,border-radius .16s ease,opacity .15s ease;
+}
+.btn:hover:not(:disabled){border-radius:14px}
+.btn:disabled{opacity:.52;cursor:default}
+.btn-sm{min-height:34px;padding:0 13px;font-size:.82rem;gap:6px}
+.btn-icon{
+  appearance:none;border:0;background:var(--sc);color:var(--on-bg);
+  width:40px;height:40px;border-radius:999px;display:grid;place-items:center;cursor:pointer;
+  transition:background .15s ease;
+}
+.btn-icon:hover{background:var(--sc-highest)}
+.btn-filled{background:var(--p);color:var(--on-p)}
+.btn-tonal{background:var(--sec-c);color:var(--on-sec-c)}
+.btn-ok{background:var(--ok-c);color:var(--on-ok-c)}
+.btn-warn{background:var(--warn-c);color:var(--on-warn-c)}
+.btn-danger{background:var(--err-c);color:var(--on-err-c)}
+.btn-outlined{background:transparent;color:var(--on-bg);border:1px solid var(--outline-v)}
+.btn-outlined:hover:not(:disabled){background:var(--sc-high)}
+.btn-text{background:transparent;color:var(--p);padding:0 12px}
+.btn-text:hover:not(:disabled){background:var(--pc)}
+
+/* Inputs */
+.field{display:flex;flex-direction:column;gap:6px}
+.field label{font-size:.84rem;font-weight:700;color:var(--on-bg);padding-left:4px}
+.opt{font-weight:500;color:var(--on-sv)}
+.input,.textarea,.select{
+  width:100%;min-width:0;
+  background:var(--sc-high);color:var(--on-bg);
+  border:2px solid transparent;border-radius:16px;
+  padding:11px 14px;outline:none;font-size:.93rem;
+  transition:border-color .15s ease,background .15s ease;
+}
+.input:focus,.textarea:focus,.select:focus{border-color:var(--p);background:var(--sc-lowest)}
+.textarea{resize:vertical;min-height:88px;line-height:1.45}
+.input[type="date"]{color-scheme:inherit}
+.form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.row-between{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+
+/* Search bar */
+.search-wrap{position:relative;flex:1 1 240px;min-width:0}
+.search-wrap .ic{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--on-sv);pointer-events:none}
+.search-wrap .input{padding-left:42px;border-radius:999px;background:var(--sc)}
+
+/* Filter chips & Segmented buttons */
+.chip-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.fchip{
+  appearance:none;border:1px solid var(--outline-v);background:var(--sc-low);color:var(--on-sv);
+  border-radius:10px;padding:7px 13px;font-size:.82rem;font-weight:650;cursor:pointer;
+  display:inline-flex;align-items:center;gap:6px;transition:all .15s ease;
+}
+.fchip:hover{background:var(--sc-high);color:var(--on-bg)}
+.fchip.active{background:var(--pc);border-color:transparent;color:var(--on-pc);font-weight:750}
+
+.seg{
+  display:inline-flex;flex-wrap:wrap;gap:4px;
+  background:var(--sc-high);border-radius:999px;padding:4px;max-width:100%;
+}
+.seg-b{
+  appearance:none;border:0;background:transparent;color:var(--on-sv);
+  padding:8px 16px;border-radius:999px;font-size:.85rem;font-weight:700;cursor:pointer;
+  transition:background .16s ease,color .16s ease;
+}
+.seg-b:hover{color:var(--on-bg);background:var(--sc-highest)}
+.seg-b[aria-checked="true"]{background:var(--p);color:var(--on-p)}
+.seg-b:disabled{opacity:.55;cursor:default}
+
+/* Status pills */
+.badge{
+  display:inline-flex;align-items:center;gap:5px;
+  padding:4px 10px;border-radius:999px;
+  font-size:.74rem;font-weight:700;white-space:nowrap;
+  background:var(--sc-highest);color:var(--on-bg);
+}
+.badge-p{background:var(--pc);color:var(--on-pc)}
+.badge-ok{background:var(--ok-c);color:var(--on-ok-c)}
+.badge-warn{background:var(--warn-c);color:var(--on-warn-c)}
+.badge-err{background:var(--err-c);color:var(--on-err-c)}
+.badge-ter{background:var(--ter-c);color:var(--on-ter-c)}
+
+/* M3 Switch */
+.switch-row{display:flex;align-items:center;gap:10px;cursor:pointer;user-select:none;font-size:.88rem;font-weight:650}
+.switch-row input{position:absolute;opacity:0;pointer-events:none}
+.switch-track{
+  width:46px;height:26px;border-radius:999px;background:var(--sc-highest);
+  border:2px solid var(--outline);position:relative;transition:all .16s ease;flex:0 0 auto;
+}
+.switch-track::after{
+  content:"";position:absolute;left:3px;top:3px;width:16px;height:16px;
+  border-radius:999px;background:var(--outline);transition:all .16s ease;
+}
+.switch-row input:checked + .switch-track{background:var(--p);border-color:var(--p)}
+.switch-row input:checked + .switch-track::after{left:23px;background:var(--on-p)}
+
+/* User Identity Block: Display Name on top, copyable @handle below */
+.uid-wrap{display:flex;align-items:flex-start;gap:12px;min-width:0;flex:1 1 auto}
+.avatar{
+  width:42px;height:42px;border-radius:16px;flex:0 0 auto;
+  display:grid;place-items:center;font-size:.98rem;font-weight:800;
+  background:var(--pc);color:var(--on-pc);text-transform:uppercase;
+}
+.avatar.err{background:var(--err-c);color:var(--on-err-c)}
+.avatar.ok{background:var(--ok-c);color:var(--on-ok-c)}
+.avatar.ter{background:var(--ter-c);color:var(--on-ter-c)}
+.uid-meta{display:flex;flex-direction:column;gap:3px;min-width:0}
+.uid-name{
+  font-size:.98rem;font-weight:750;color:var(--on-bg);line-height:1.25;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.uid-sub{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.copy-pill{
+  appearance:none;border:0;background:var(--sc-high);color:var(--p);
+  border-radius:999px;padding:3px 9px 3px 8px;
+  display:inline-flex;align-items:center;gap:4px;
+  font-size:.78rem;font-weight:700;cursor:pointer;line-height:1.2;
+  transition:background .14s ease,color .14s ease;
+}
+.copy-pill:hover{background:var(--pc);color:var(--on-pc)}
+.copy-pill.id-pill{color:var(--on-sv);font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.74rem}
+.copy-pill.none{color:var(--on-sv);cursor:default;background:var(--sc)}
+.copy-pill.none:hover{background:var(--sc);color:var(--on-sv)}
+
+/* List Items */
+.list{display:flex;flex-direction:column;gap:12px}
+.item-card{
+  background:var(--sc-low);
+  border:1px solid var(--outline-v);
+  border-radius:var(--r-lg);
+  padding:16px 18px;
+  display:flex;flex-direction:column;gap:12px;
+}
+.item-card.compact{
+  background:var(--sc);
+  border-color:transparent;
+  border-radius:var(--r-md);
+  padding:14px 16px;
+  gap:10px;
+}
+.item-card.resolved{opacity:.82}
+.item-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.item-msg{
+  margin:0;white-space:pre-wrap;overflow-wrap:anywhere;
+  background:var(--sc);border-radius:var(--r-md);padding:12px 14px;
+  font-size:.93rem;line-height:1.48;
+}
+.item-card.compact .item-msg{background:var(--sc-low)}
+.thread{display:flex;flex-direction:column;gap:8px;padding-left:12px;border-left:3px solid var(--pc)}
+.bubble{
+  background:var(--sc);border-radius:14px;padding:9px 12px;font-size:.87rem;
+}
+.bubble.admin{background:var(--pc);color:var(--on-pc)}
+.bubble-meta{font-size:.73rem;font-weight:700;opacity:.82;margin-bottom:3px}
+.bubble p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+
+/* User grid */
+.user-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:12px}
+.user-card{
+  background:var(--sc-low);border:1px solid var(--outline-v);border-radius:var(--r-lg);
+  padding:16px;display:flex;flex-direction:column;gap:12px;
+}
+
+/* Empty & Loading */
+.empty{
+  background:var(--sc);border-radius:var(--r-lg);padding:34px 20px;
+  text-align:center;color:var(--on-sv);
+  display:flex;flex-direction:column;align-items:center;gap:8px;
+}
+.empty .ic{width:34px;height:34px;opacity:.65}
+.skeleton{
+  height:74px;border-radius:var(--r-md);background:var(--sc-high);
+  animation:pulse 1.3s ease-in-out infinite;
+}
+@keyframes pulse{0%,100%{opacity:.55}50%{opacity:1}}
+
+/* Modal Dialog (M3) */
+.modal-backdrop{
+  position:fixed;inset:0;z-index:80;
+  background:rgba(10,18,28,.54);
+  display:grid;place-items:center;padding:16px;
+}
+.modal{
+  width:min(100%,520px);max-height:90dvh;overflow-y:auto;
+  background:var(--sc-low);border:1px solid var(--outline-v);
+  border-radius:var(--r-xl);padding:24px;
+  display:flex;flex-direction:column;gap:16px;
+}
+.modal-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.modal-title{font-size:1.22rem;font-weight:800;margin:0}
+.modal-actions{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;padding-top:4px}
+.action-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}
+
+/* Snackbar */
+.snackbar{
+  position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(16px);
+  z-index:100;background:var(--on-bg);color:var(--bg);
+  padding:12px 18px;border-radius:14px;
+  font-size:.88rem;font-weight:650;opacity:0;pointer-events:none;
+  transition:opacity .2s ease,transform .2s ease;
+  max-width:calc(100vw - 32px);text-align:center;
+}
+.snackbar.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* Responsive */
+@media(max-width:959px){
+  .shell{grid-template-columns:1fr}
+  .rail{display:none}
+  .topbar{padding:12px 16px}
+  .topbar-logo{display:block}
+  .content{padding:16px 14px 96px}
+  .bnav{display:flex}
+  .snackbar{bottom:84px}
+}
+@media(max-width:560px){
+  .kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .user-grid{grid-template-columns:1fr}
+  .split-grid{grid-template-columns:1fr}
+  .card{padding:16px}
+  .modal{padding:20px}
+}
+</style>
+</head>
+<body>
+
+<!-- Material Symbols Rounded SVG Sprite -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-dashboard" viewBox="0 0 24 24"><path d="M4 13q-.425 0-.712-.288T3 12V4q0-.425.288-.712T4 3h6q.425 0 .713.288T11 4v8q0 .425-.288.713T10 13zm10-4q-.425 0-.712-.288T13 8V4q0-.425.288-.712T14 3h6q.425 0 .713.288T21 4v4q0 .425-.288.713T20 9zm0 12q-.425 0-.712-.288T13 20v-8q0-.425.288-.712T14 11h6q.425 0 .713.288T21 12v8q0 .425-.288.713T20 21zM4 21q-.425 0-.712-.288T3 20v-4q0-.425.288-.712T4 15h6q.425 0 .713.288T11 16v4q0 .425-.288.713T10 21z"/></symbol>
+    <symbol id="i-feedback" viewBox="0 0 24 24"><path d="M4 18q-.825 0-1.412-.587T2 16V4q0-.825.588-1.412T4 2h16q.825 0 1.413.588T22 4v12q0 .825-.587 1.413T20 18H6l-3.3 3.3q-.25.25-.475.15T2 21zm2-4h8v-2H6zm0-3h12V9H6zm0-3h12V6H6z"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24"><path d="M12 12q-1.65 0-2.825-1.175T8 8t1.175-2.825T12 4t2.825 1.175T16 8t-1.175 2.825T12 12m-8 8v-2.8q0-.85.438-1.562T5.6 14.55q1.55-.775 3.15-1.162T12 13t3.25.388 3.15 1.162q.725.375 1.163 1.088T20 17.2V20z"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22q-3.475-.875-5.738-3.988T4 11.1V5l8-3 8 3v6.1q0 3.8-2.262 6.913T12 22m-1.05-6.45 5.65-5.65-1.4-1.4-4.25 4.25-2.15-2.15-1.4 1.4z"/></symbol>
+    <symbol id="i-campaign" viewBox="0 0 24 24"><path d="M18 11v2h4v-2zm-2 6.61 3.2 2.4 1.2-1.6-3.2-2.4zM20.4 5.6l-1.2-1.6-3.2 2.4 1.2 1.6zM4 9q-.825 0-1.412.588T2 11v2q0 .825.588 1.413T4 15h1v4h2v-4h1l5 3V6L8 9zm11.5 3q0-1.3-.712-2.388T13 8v8q1.075-.525 1.788-1.613T15.5 12"/></symbol>
+    <symbol id="i-apps" viewBox="0 0 24 24"><path d="M6 20q-.825 0-1.412-.587T4 18V6q0-.825.588-1.412T6 4h12q.825 0 1.413.588T20 6v12q0 .825-.587 1.413T18 20zm5-7v5h2v-5zm-5 5h3v-3H6zm9 0h3v-3h-3zm-9-7h12V6H6z"/></symbol>
+    <symbol id="i-cake" viewBox="0 0 24 24"><path d="M12 6q-.825 0-1.412-.587T10 4q0-.575.3-1.088T11.1 2L12 1l.9 1q.5.425.8.912T14 4q0 .825-.587 1.413T12 6M4 22q-.825 0-1.412-.587T2 20v-4q0-.825.588-1.412T4 14h1v-3q0-.825.588-1.412T7 9h4V7h2v2h4q.825 0 1.413.588T19 11v3h1q.825 0 1.413.588T22 16v4q0 .825-.587 1.413T20 22zm0-2h16v-4H4zm3-6h10v-3H7z"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M12 20q-3.35 0-5.675-2.325T4 12t2.325-5.675T12 4q1.725 0 3.3.712T18 6.75V4h2v7h-7V9h4.2q-.8-1.4-2.187-2.2T12 6Q9.5 6 7.75 7.75T6 12t1.75 4.25T12 18q1.925 0 3.475-1.1T17.65 14h2.1q-.7 2.65-2.85 4.325T12 20"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><path d="M6 22q-.825 0-1.412-.587T4 20V10q0-.825.588-1.412T6 8h1V6q0-2.075 1.463-3.537T12 1t3.538 1.463T17 6v2h1q.825 0 1.413.588T20 10v10q0 .825-.587 1.413T18 22zm6-5q.825 0 1.413-.587T14 15t-.587-1.412T12 13t-1.412.588T10 15t.588 1.413T12 17M9 8h6V6q0-1.25-.875-2.125T12 3t-2.125.875T9 6z"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><path d="M12 17q-2.075 0-3.537-1.463T7 12t1.463-3.537T12 7t3.538 1.463T17 12t-1.463 3.538T12 17m-10-4v-2h3v2zm17 0v-2h3v2zm-8-8V2h2v3zm0 17v-3h2v3zM6.4 7.75 4.275 5.6 5.7 4.2 7.8 6.35zm11.9 12.05-2.1-2.15 1.4-1.4 2.125 2.15zM16.25 7.75l2.15-2.1 1.4 1.4-2.15 2.125zM4.2 18.3l2.15-2.1 1.4 1.4L5.6 19.725z"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M12 21q-3.75 0-6.375-2.625T3 12q0-3.75 2.625-6.375T12 3q.35 0 .688.025t.662.075q-1.025.725-1.638 1.888T11.1 7.5q0 2.25 1.575 3.825T16.5 12.9q1.375 0 2.525-.613T20.9 10.65q.05.325.075.662T21 12q0 3.75-2.625 6.375T12 21"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><path d="m19.6 21-6.3-6.3q-.75.6-1.725.95T9.5 16q-2.725 0-4.612-1.888T3 9.5t1.888-4.612T9.5 3t4.613 1.888T16 9.5q0 1.1-.35 2.075T14.7 13.3l6.3 6.3zM9.5 14q1.875 0 3.188-1.312T14 9.5t-1.312-3.187T9.5 5 6.313 6.313 5 9.5t1.313 3.188T9.5 14"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><path d="M9 18q-.825 0-1.412-.587T7 16V4q0-.825.588-1.412T9 2h9q.825 0 1.413.588T20 4v12q0 .825-.587 1.413T18 18zm-4 4q-.825 0-1.412-.587T3 20V6h2v14h11v2z"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m9.55 18-5.7-5.7 1.425-1.425L9.55 15.15l9.175-9.175L20.15 7.4z"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6.4 19 5 17.6l5.6-5.6L5 6.4 6.4 5l5.6 5.6L17.6 5 19 6.4 13.4 12l5.6 5.6-1.4 1.4-5.6-5.6z"/></symbol>
+    <symbol id="i-reply" viewBox="0 0 24 24"><path d="M19 19v-4q0-1.25-.875-2.125T16 12H6.8l3.6 3.6L9 17l-6-6 6-6 1.4 1.4L6.8 10H16q2.075 0 3.538 1.463T21 15v4z"/></symbol>
+    <symbol id="i-send" viewBox="0 0 24 24"><path d="M3 20v-6l8-2-8-2V4l19 8z"/></symbol>
+    <symbol id="i-delete" viewBox="0 0 24 24"><path d="M7 21q-.825 0-1.412-.587T5 19V6H4V4h5V3h6v1h5v2h-1v13q0 .825-.587 1.413T17 21zm2-4h2V8H9zm4 0h2V8h-2z"/></symbol>
+    <symbol id="i-ban" viewBox="0 0 24 24"><path d="M12 22q-2.075 0-3.9-.788t-3.175-2.137T2.788 15.9 2 12t.788-3.9 2.137-3.175T8.1 2.788 12 2t3.9.788 3.175 2.137T21.213 8.1 22 12t-.788 3.9-2.137 3.175-3.175 2.138T12 22m0-2q1.35 0 2.6-.437t2.3-1.263L5.7 7.1q-.825 1.05-1.263 2.3T4 12q0 3.35 2.325 5.675T12 20m6.3-3.1q.825-1.05 1.263-2.3T20 12q0-3.35-2.325-5.675T12 4q-1.35 0-2.6.437T7.1 5.7z"/></symbol>
+    <symbol id="i-mute" viewBox="0 0 24 24"><path d="m19.8 22.6-3.025-3.025Q16.05 20.05 15.2 20.4t-1.7.55v-2.05q.45-.125.875-.3t.825-.45l-3.2-3.2V20l-5-5H3V9h3.05L1.4 4.35l1.4-1.4L21.2 21.2zM19 12q0 .7-.125 1.363t-.375 1.287l-1.5-1.5q.2-.55.3-1.05t.1-1.1q0-2.15-1.125-3.85T13.5 4.8V2.75q2.475.6 4.025 2.575T19 12m-4.2-1.8L12 7.4V4l-2.35 2.35L8.2 4.9 12 1l.05 6.95z"/></symbol>
+    <symbol id="i-warn" viewBox="0 0 24 24"><path d="M1 21 12 2l11 19zm11-3q.425 0 .713-.288T13 17t-.288-.712T12 16t-.712.288T11 17t.288.713T12 18m-1-3h2v-5h-2z"/></symbol>
+    <symbol id="i-add" viewBox="0 0 24 24"><path d="M11 13H5v-2h6V5h2v6h6v2h-6v6h-2z"/></symbol>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 21V9l8-6 8 6v12h-6v-7h-4v7z"/></symbol>
+    <symbol id="i-science" viewBox="0 0 24 24"><path d="M5 21q-.85 0-1.275-.75T3.9 18.6L9 11V5H8q-.425 0-.712-.288T7 4t.288-.712T8 3h8q.425 0 .713.288T17 4t-.288.713T16 5h-1v6l5.1 7.6q.575.9.15 1.65T19 21zm2-3h10l-3.4-5.1q-.275-.4-.437-.875T13 11V5h-2v6q0 .525-.162 1T10.4 12.9z"/></symbol>
+    <symbol id="i-bell-off" viewBox="0 0 24 24"><path d="M20.5 22.6 16.9 19H4v-2h2v-6.9L1.4 5.5l1.4-1.4 19.1 19.1zM12 22q-.825 0-1.412-.587T10 20h4q0 .825-.587 1.413T12 22m6-8.9-2-2V10q0-1.65-1.175-2.825T12 6q-.55 0-1.037.138T10 6.55L8.5 5.05q.475-.325 1.05-.562T10.5 4.2V3.5q0-.625.438-1.062T12 2t1.063.438T13.5 3.5v.7q2 .5 3.25 2.138T18 10z"/></symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24"><path d="M5 19h1.425L16.2 9.225 14.775 7.8 5 17.575zm-2 2v-4.25L16.2 3.575q.3-.275.663-.425t.762-.15t.775.15t.65.45L20.425 5q.3.275.438.65T21 6.4q0 .4-.137.763t-.438.662L7.25 21z"/></symbol>
+    <symbol id="i-bolt" viewBox="0 0 24 24"><path d="m8 22 1-7H4l9-13h2l-1 8h6L10 22z"/></symbol>
+    <symbol id="i-tune" viewBox="0 0 24 24"><path d="M11 21v-6h2v2h8v2h-8v2zm-8-2v-2h6v2zm4-4v-2H3v-2h4V9h2v6zm4-2v-2h10v2zm4-4V3h2v2h4v2h-4v2zM3 7V5h10v2z"/></symbol>
+  </defs>
+</svg>
+
+<!-- Locked Screen -->
+<div class="lock-screen" id="locked">
+  <div class="lock-top-actions">
+    <a class="btn-icon" href="/" title="Back to website" aria-label="Back to website"><svg class="ic"><use href="#i-home"/></svg></a>
+    <button class="btn-icon" type="button" id="themeBtnLock" title="Switch theme" aria-label="Switch theme"><svg class="ic"><use href="#i-moon"/></svg></button>
+  </div>
+  <div class="lock-card">
+    <img class="lock-logo" src="/assets/site/icon-192.png" alt="PixelMusic logo">
+    <div class="lock-eyebrow"><svg class="ic ic-sm"><use href="#i-shield"/></svg> PixelMusic Admin</div>
+    <h1 class="h-page">Welcome back</h1>
+    <p class="sub">Sign in to manage feedback, users, bans, beta access, builds, broadcasts, and wishes.</p>
+    <form class="lock-form" id="authForm" autocomplete="off">
+      <input class="input" type="password" id="pw" placeholder="Admin password" aria-label="Admin password" autocomplete="current-password" style="text-align:center" required>
+      <button class="btn btn-filled" type="submit" id="unlockBtn"><svg class="ic ic-sm"><use href="#i-lock"/></svg> Unlock Dashboard</button>
+      <p class="lock-err" id="authErr" role="alert"></p>
+    </form>
+  </div>
+</div>
+
+<!-- Unlocked Admin Shell -->
+<div class="shell" id="app" hidden>
+  <!-- Desktop Navigation Rail -->
+  <aside class="rail" aria-label="Admin navigation">
+    <a class="brand" href="/">
+      <img src="/assets/site/icon-192.png" alt="PixelMusic">
+      <div class="brand-t">
+        <strong>PixelMusic</strong>
+        <span>Admin Console</span>
+      </div>
+    </a>
+    <nav class="nav-list" id="railNav"></nav>
+    <div class="rail-foot">
+      <div class="rail-mini">
+        <button class="btn btn-tonal btn-sm" type="button" id="themeBtnRail" style="flex:1"><svg class="ic ic-sm"><use href="#i-moon"/></svg><span>Theme</span></button>
+        <button class="btn-icon" type="button" id="lockBtnRail" title="Lock dashboard" aria-label="Lock dashboard"><svg class="ic"><use href="#i-lock"/></svg></button>
+      </div>
+      <a class="btn btn-outlined btn-sm" href="/" style="width:100%"><svg class="ic ic-sm"><use href="#i-home"/></svg> Back to Website</a>
+    </div>
+  </aside>
+
+  <!-- Main Content Column -->
+  <div class="main">
+    <header class="topbar">
+      <div class="topbar-l">
+        <img class="topbar-logo" src="/assets/site/icon-192.png" alt="PixelMusic">
+        <div>
+          <h1 class="h-page" id="pageTitle">Overview</h1>
+          <p class="sub" id="pageSub" style="margin:0">Live summary of your bot and website</p>
+        </div>
+      </div>
+      <div class="topbar-r">
+        <button class="btn-icon" type="button" id="themeBtnTop" title="Switch theme" aria-label="Switch theme"><svg class="ic"><use href="#i-moon"/></svg></button>
+        <button class="btn btn-tonal btn-sm" type="button" id="refreshBtn"><svg class="ic ic-sm"><use href="#i-refresh"/></svg><span>Refresh</span></button>
+        <button class="btn btn-outlined btn-sm" type="button" id="lockBtnTop"><svg class="ic ic-sm"><use href="#i-lock"/></svg><span>Lock</span></button>
+      </div>
+    </header>
+
+    <main class="content">
+      <!-- Bot connection warning (shown only when Vercel ADMIN_API_SECRET is missing) -->
+      <div class="banner-warn" id="botOfflineBanner" hidden style="margin-bottom:18px">
+        <svg class="ic" style="margin-top:2px"><use href="#i-warn"/></svg>
+        <div style="flex:1;min-width:0">
+          <strong style="display:block;margin-bottom:4px">Bot backend not connected yet</strong>
+          <div style="font-size:.88rem;line-height:1.45">
+            Set <code>ADMIN_API_SECRET</code> in both Cloudflare Worker (<code>wrangler secret put ADMIN_API_SECRET</code>) and Vercel Environment Variables, then redeploy Vercel. Wishes &amp; App Announcements already work below!
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB: Overview -->
+      <section class="panel" id="tab-overview">
+        <div class="kpi-grid" id="kpiGrid"></div>
+
+        <div class="card">
+          <div class="row-between">
+            <div>
+              <h2 class="h-sec">Beta Access Mode</h2>
+              <p class="sub" id="ovBetaHint">Choose whether anyone can download Test / Beta builds or only approved testers.</p>
+            </div>
+            <div class="seg" role="radiogroup" aria-label="Beta access mode" id="ovBetaSeg">
+              <button type="button" class="seg-b" data-beta="open" role="radio" aria-checked="true">Open</button>
+              <button type="button" class="seg-b" data-beta="approval" role="radio" aria-checked="false">Approval Required</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head" style="margin-bottom:10px">
+            <h2 class="h-sec">Quick Actions</h2>
+          </div>
+          <div class="row">
+            <button class="btn btn-filled btn-sm" type="button" data-go="feedback"><svg class="ic ic-sm"><use href="#i-feedback"/></svg> View Feedback</button>
+            <button class="btn btn-tonal btn-sm" type="button" id="ovQuickMod"><svg class="ic ic-sm"><use href="#i-shield"/></svg> Ban / Mute / Approve</button>
+            <button class="btn btn-tonal btn-sm" type="button" data-go="broadcasts"><svg class="ic ic-sm"><use href="#i-campaign"/></svg> Send Broadcast</button>
+            <button class="btn btn-tonal btn-sm" type="button" data-go="wishes"><svg class="ic ic-sm"><use href="#i-cake"/></svg> Manage Wishes</button>
+          </div>
+        </div>
+
+        <div class="split-grid">
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h2 class="h-sec">Open Feedback</h2>
+                <p class="sub">Latest bug reports &amp; ideas</p>
+              </div>
+              <button class="btn btn-text btn-sm" type="button" data-go="feedback">See all</button>
+            </div>
+            <div class="list" id="ovTickets"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h2 class="h-sec">Pending Beta Requests</h2>
+                <p class="sub">Approve or decline in one tap</p>
+              </div>
+              <button class="btn btn-text btn-sm" type="button" data-go="beta">Manage</button>
+            </div>
+            <div class="list" id="ovBetaReqs"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB: Live Feedback -->
+      <section class="panel" id="tab-feedback" hidden>
+        <div class="card">
+          <div class="row" style="margin-bottom:12px">
+            <div class="search-wrap">
+              <svg class="ic"><use href="#i-search"/></svg>
+              <input class="input" type="search" id="fbSearch" placeholder="Search message, name, @handle, ticket ID, device...">
+            </div>
+            <label class="switch-row" title="Automatically refresh feedback every 30 seconds while visible">
+              <input type="checkbox" id="fbAuto" checked>
+              <span class="switch-track"></span>
+              <span>Live (30s)</span>
+            </label>
+          </div>
+          <div class="row-between">
+            <div class="chip-row" id="fbStatusChips">
+              <button type="button" class="fchip active" data-st="open">Open</button>
+              <button type="button" class="fchip" data-st="resolved">Resolved</button>
+              <button type="button" class="fchip" data-st="all">All</button>
+            </div>
+            <div class="chip-row" id="fbCatChips">
+              <button type="button" class="fchip active" data-cat="all">All types</button>
+              <button type="button" class="fchip" data-cat="bug">Bug</button>
+              <button type="button" class="fchip" data-cat="perf">Performance</button>
+              <button type="button" class="fchip" data-cat="feat">Feature</button>
+              <button type="button" class="fchip" data-cat="ui">UI</button>
+            </div>
+          </div>
+        </div>
+        <div class="list" id="fbList"></div>
+      </section>
+
+      <!-- TAB: Users -->
+      <section class="panel" id="tab-users" hidden>
+        <div class="card">
+          <div class="row" style="margin-bottom:12px">
+            <div class="search-wrap">
+              <svg class="ic"><use href="#i-search"/></svg>
+              <input class="input" type="search" id="usrSearch" placeholder="Search name, @handle, or Telegram user ID...">
+            </div>
+            <button class="btn btn-filled btn-sm" type="button" id="usrQuickActionBtn"><svg class="ic ic-sm"><use href="#i-tune"/></svg> Action by @handle / ID</button>
+          </div>
+          <div class="chip-row" id="usrFilterChips">
+            <button type="button" class="fchip active" data-uf="all">All users</button>
+            <button type="button" class="fchip" data-uf="alerts">Alerts on</button>
+            <button type="button" class="fchip" data-uf="muted">Alerts muted</button>
+            <button type="button" class="fchip" data-uf="beta">Beta approved</button>
+            <button type="button" class="fchip" data-uf="betaban">Beta banned</button>
+            <button type="button" class="fchip" data-uf="botban">Bot banned</button>
+            <button type="button" class="fchip" data-uf="strikes">Has strikes</button>
+          </div>
+        </div>
+        <div class="muted" id="usrCount" style="padding:0 4px"></div>
+        <div class="user-grid" id="usrGrid"></div>
+      </section>
+
+      <!-- TAB: Beta & Bans -->
+      <section class="panel" id="tab-beta" hidden>
+        <div class="card">
+          <div class="row-between">
+            <div>
+              <h2 class="h-sec">Beta Testing Mode</h2>
+              <p class="sub" id="betaModeDesc">Control access to Android Test &amp; Desktop Beta builds.</p>
+            </div>
+            <div class="seg" role="radiogroup" aria-label="Beta mode" id="betaModeSeg">
+              <button type="button" class="seg-b" data-beta="open" role="radio" aria-checked="true">Open</button>
+              <button type="button" class="seg-b" data-beta="approval" role="radio" aria-checked="false">Approval Required</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2 class="h-sec">Pending Beta Requests</h2>
+              <p class="sub">Users waiting for beta access approval</p>
+            </div>
+          </div>
+          <div class="list" id="betaReqList"></div>
+        </div>
+
+        <div class="split-grid">
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h2 class="h-sec">Approved Beta Testers</h2>
+                <p class="sub">Allowed to access beta builds in approval mode</p>
+              </div>
+              <button class="btn btn-filled btn-sm" type="button" id="addTesterBtn"><svg class="ic ic-sm"><use href="#i-add"/></svg> Approve</button>
+            </div>
+            <div class="list" id="betaApprovedList"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h2 class="h-sec">Active Abuse Strikes</h2>
+                <p class="sub">Auto-resets 24h after last offense</p>
+              </div>
+            </div>
+            <div class="list" id="strikeList"></div>
+          </div>
+        </div>
+
+        <div class="split-grid">
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h2 class="h-sec">Beta Bans</h2>
+                <p class="sub">Hides Test &amp; Beta builds only</p>
+              </div>
+              <button class="btn btn-danger btn-sm" type="button" id="addBetaBanBtn"><svg class="ic ic-sm"><use href="#i-ban"/></svg> Beta Ban</button>
+            </div>
+            <div class="list" id="betaBanList"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h2 class="h-sec">Full Bot Bans</h2>
+                <p class="sub">Blocks DMs, commands, buttons, AI &amp; broadcasts</p>
+              </div>
+              <button class="btn btn-danger btn-sm" type="button" id="addBotBanBtn"><svg class="ic ic-sm"><use href="#i-ban"/></svg> Bot Ban</button>
+            </div>
+            <div class="list" id="botBanList"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB: Broadcasts & App Announcements -->
+      <section class="panel" id="tab-broadcasts" hidden>
+        <div class="split-grid">
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h2 class="h-sec">App &amp; Website Announcement</h2>
+                <p class="sub">Shows in the Android app inbox, popup &amp; notification. Optionally send to Telegram too.</p>
+              </div>
+            </div>
+            <form id="annForm" class="list" style="gap:12px" autocomplete="off">
+              <div class="field">
+                <label for="annTitle">Title</label>
+                <input class="input" type="text" id="annTitle" maxlength="80" placeholder="New update is out!" required>
+              </div>
+              <div class="field">
+                <label for="annMsg">Message</label>
+                <textarea class="textarea" id="annMsg" maxlength="600" placeholder="What do you want to tell everyone?" required></textarea>
+              </div>
+              <div class="form-grid">
+                <div class="field">
+                  <label for="annBtn">Button text <span class="opt">(optional)</span></label>
+                  <input class="input" type="text" id="annBtn" maxlength="30" placeholder="Download">
+                </div>
+                <div class="field">
+                  <label for="annUrl">Button link <span class="opt">(https, optional)</span></label>
+                  <input class="input" type="url" id="annUrl" maxlength="300" placeholder="https://www.pixelmusic.me">
+                </div>
+                <div class="field">
+                  <label for="annUntil">Popup until <span class="opt">(optional)</span></label>
+                  <input class="input" type="date" id="annUntil">
+                </div>
+              </div>
+              <label class="switch-row">
+                <input type="checkbox" id="annAlsoTg">
+                <span class="switch-track"></span>
+                <span>Also broadcast to Telegram subscribers</span>
+              </label>
+              <div class="row">
+                <button class="btn btn-filled" type="submit" id="annSubmitBtn"><svg class="ic ic-sm"><use href="#i-send"/></svg> Publish Announcement</button>
+              </div>
+              <p class="muted" id="annHint" style="margin:0"></p>
+            </form>
+          </div>
+
+          <div class="list" style="gap:16px">
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <h2 class="h-sec">Telegram Broadcast</h2>
+                  <p class="sub">Send a message directly to bot subscribers</p>
+                </div>
+              </div>
+              <form id="bcForm" class="list" style="gap:12px" autocomplete="off">
+                <div class="field">
+                  <label for="bcTitle">Heading <span class="opt">(optional)</span></label>
+                  <input class="input" type="text" id="bcTitle" maxlength="100" placeholder="Important update">
+                </div>
+                <div class="field">
+                  <label for="bcMsg">Message</label>
+                  <textarea class="textarea" id="bcMsg" maxlength="3000" placeholder="Write your message for Telegram users..." required></textarea>
+                </div>
+                <div class="form-grid">
+                  <div class="field">
+                    <label for="bcBtnLabel">Button label <span class="opt">(optional)</span></label>
+                    <input class="input" type="text" id="bcBtnLabel" maxlength="40" placeholder="Open Website">
+                  </div>
+                  <div class="field">
+                    <label for="bcBtnUrl">Button link <span class="opt">(https)</span></label>
+                    <input class="input" type="url" id="bcBtnUrl" maxlength="300" placeholder="https://www.pixelmusic.me">
+                  </div>
+                </div>
+                <label class="switch-row">
+                  <input type="checkbox" id="bcRespectMuted" checked>
+                  <span class="switch-track"></span>
+                  <span>Respect users who muted alerts</span>
+                </label>
+                <button class="btn btn-filled" type="submit" id="bcSubmitBtn"><svg class="ic ic-sm"><use href="#i-campaign"/></svg> Send Telegram Broadcast</button>
+                <p class="muted" id="bcHint" style="margin:0"></p>
+              </form>
+            </div>
+
+            <div class="card">
+              <div class="card-head" style="margin-bottom:10px">
+                <div>
+                  <h2 class="h-sec">Announce Release Channel</h2>
+                  <p class="sub">Post latest cached builds &amp; notes to Telegram</p>
+                </div>
+              </div>
+              <div class="row">
+                <button class="btn btn-tonal btn-sm" type="button" data-announce="stable">Android Stable</button>
+                <button class="btn btn-tonal btn-sm" type="button" data-announce="test">Android Beta</button>
+                <button class="btn btn-tonal btn-sm" type="button" data-announce="desktop-stable">Desktop Stable</button>
+                <button class="btn btn-tonal btn-sm" type="button" data-announce="desktop-test">Desktop Beta</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2 class="h-sec">Published App Announcements</h2>
+          </div>
+          <div class="list" id="annList"></div>
+        </div>
+      </section>
+
+      <!-- TAB: Builds & Notes -->
+      <section class="panel" id="tab-builds" hidden>
+        <div class="banner-info">
+          <svg class="ic"><use href="#i-apps"/></svg>
+          <span>Manage cached builds and edit release notes here. To upload a new APK/installer, send it in Telegram (Telegram generates and stores the file ID).</span>
+        </div>
+
+        <div class="seg" role="radiogroup" aria-label="Build channel" id="buildChanSeg">
+          <button type="button" class="seg-b" data-ch="stable" role="radio" aria-checked="true">Android Stable</button>
+          <button type="button" class="seg-b" data-ch="test" role="radio" aria-checked="false">Android Beta</button>
+          <button type="button" class="seg-b" data-ch="desktop-stable" role="radio" aria-checked="false">Desktop Stable</button>
+          <button type="button" class="seg-b" data-ch="desktop-test" role="radio" aria-checked="false">Desktop Beta</button>
+        </div>
+
+        <div class="split-grid">
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h2 class="h-sec" id="buildChanTitle">Android Stable</h2>
+                <p class="sub" id="buildChanSub">Cached files ready for users</p>
+              </div>
+              <button class="btn btn-danger btn-sm" type="button" id="clearChannelBtn"><svg class="ic ic-sm"><use href="#i-delete"/></svg> Clear Channel</button>
+            </div>
+            <div class="list" id="buildsList"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h2 class="h-sec">Channel Release Notes</h2>
+                <p class="sub">Shown in bot release cards and announcements</p>
+              </div>
+            </div>
+            <form id="notesForm" class="list" style="gap:12px">
+              <div class="field">
+                <label for="notesVersion">Version label</label>
+                <input class="input" type="text" id="notesVersion" maxlength="48" placeholder="v2.1.0">
+              </div>
+              <div class="field">
+                <label for="notesBody">Release notes</label>
+                <textarea class="textarea" id="notesBody" rows="7" maxlength="3000" placeholder="What changed in this build?" required></textarea>
+              </div>
+              <button class="btn btn-filled" type="submit" id="saveNotesBtn"><svg class="ic ic-sm"><use href="#i-check"/></svg> Save Notes</button>
+              <p class="muted" id="notesHint" style="margin:0"></p>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB: Wishes & Birthdays (moved from /wishes/admin.html) -->
+      <section class="panel" id="tab-wishes" hidden>
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2 class="h-sec">Birthday Mode</h2>
+              <p class="sub">Controls the birthday banner and wishes wall on www.pixelmusic.me and the popup in the Android app.</p>
+            </div>
+          </div>
+          <div class="seg" role="radiogroup" aria-label="Birthday mode" id="bdModeSeg" style="margin-bottom:12px">
+            <button type="button" class="seg-b" data-mode="auto" role="radio" aria-checked="true">Auto</button>
+            <button type="button" class="seg-b" data-mode="on" role="radio" aria-checked="false">On now</button>
+            <button type="button" class="seg-b" data-mode="off" role="radio" aria-checked="false">Off</button>
+          </div>
+          <p class="muted" id="bdModeHint" style="margin:0 0 18px"></p>
+
+          <div class="card-tonal" style="margin-bottom:16px">
+            <h3 class="h-sec" style="font-size:1rem;margin-bottom:10px">Anshul Yadav · Primary celebration</h3>
+            <div class="form-grid" style="margin-bottom:10px">
+              <div class="field">
+                <label for="bdDate">Celebration date <span class="opt">(repeats yearly)</span></label>
+                <input class="input" type="date" id="bdDate">
+              </div>
+            </div>
+            <div class="field" style="margin-bottom:12px">
+              <label for="bdMessage">Homepage message <span class="opt">(optional)</span></label>
+              <textarea class="textarea" id="bdMessage" rows="3" maxlength="500" placeholder="Leave blank to use Anshul’s default birthday message."></textarea>
+            </div>
+            <button class="btn btn-tonal btn-sm" type="button" id="saveBdDateBtn">Save date and message</button>
+            <p class="muted" id="bdDateHint" style="margin:8px 0 0"></p>
+          </div>
+
+          <div class="card-tonal">
+            <h3 class="h-sec" style="font-size:1rem;margin-bottom:4px">Other team members</h3>
+            <p class="muted" style="margin:0 0 12px">Website only. Names and month/day pairs are public when enabled.</p>
+            <div class="list" id="bdMembers" style="margin-bottom:16px"></div>
+
+            <form id="bdMemberForm" class="list" style="gap:12px">
+              <div class="form-grid">
+                <div class="field">
+                  <label for="memberName">Member name</label>
+                  <input class="input" id="memberName" maxlength="40" placeholder="Name" required>
+                </div>
+                <div class="field">
+                  <label for="memberDate">Birthday</label>
+                  <input class="input" type="date" id="memberDate" required>
+                </div>
+              </div>
+              <div class="field">
+                <label for="memberMessage">Homepage message <span class="opt">(optional)</span></label>
+                <textarea class="textarea" id="memberMessage" rows="3" maxlength="500" placeholder="Join the PixelMusic community in celebrating..."></textarea>
+              </div>
+              <div class="row">
+                <label class="switch-row">
+                  <input type="checkbox" id="memberEnabled" checked>
+                  <span class="switch-track"></span>
+                  <span>Enabled</span>
+                </label>
+                <button class="btn btn-filled btn-sm" type="submit" id="saveMemberBtn">Add member</button>
+                <button class="btn btn-tonal btn-sm" type="button" id="cancelMemberBtn" hidden>Cancel</button>
+              </div>
+              <p class="muted" id="memberStatus" style="margin:0"></p>
+            </form>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2 class="h-sec">Public Wishes Wall</h2>
+              <p class="sub" id="wishStatus">Loading wishes...</p>
+            </div>
+            <div class="row">
+              <select class="select" id="wallMember" aria-label="Select member wall" style="width:auto;min-width:170px">
+                <option value="anshul">Anshul Yadav</option>
+              </select>
+              <a class="btn btn-outlined btn-sm" href="/wishes/" target="_blank" rel="noopener">View wall</a>
+            </div>
+          </div>
+          <div class="list" id="wishList"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<!-- Mobile Bottom Navigation -->
+<nav class="bnav" id="bottomNav" aria-label="Admin navigation" hidden></nav>
+
+<!-- Reusable M3 Modal -->
+<div class="modal-backdrop" id="modalBackdrop" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" id="modalBox">
+    <div class="modal-head">
+      <div>
+        <h2 class="modal-title" id="modalTitle"></h2>
+        <p class="sub" id="modalSub" hidden></p>
+      </div>
+      <button class="btn-icon" type="button" id="modalCloseBtn" aria-label="Close dialog"><svg class="ic"><use href="#i-close"/></svg></button>
+    </div>
+    <div id="modalBody" class="list" style="gap:12px"></div>
+    <div class="modal-actions" id="modalActions"></div>
+  </div>
+</div>
+
+<!-- Snackbar -->
+<div class="snackbar" id="snackbar" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  'use strict';
+  var $ = function(id){ return document.getElementById(id); };
+  var password = '';
+  var activeTab = 'overview';
+  var botConnected = true;
+  var moderatedChats = [];
+  var feedbackTimer = null;
+  var editingMember = '';
+  var currentBd = { mode: 'auto', date: '12-14' };
+  var buildsCache = [];
+  var activeBuildChannel = 'stable';
+
+  var fbState = { status: 'open', category: 'all', q: '' };
+  var usrState = { filter: 'all', q: '' };
+  var allUsers = [];
+  var allTickets = [];
+
+  var NAV = [
+    { id: 'overview', label: 'Overview', icon: 'i-dashboard', sub: 'Live summary of your bot and website' },
+    { id: 'feedback', label: 'Feedback', icon: 'i-feedback', sub: 'Live bug reports, ideas & support replies', badgeKey: 'openTickets' },
+    { id: 'users', label: 'Users', icon: 'i-users', sub: 'Search, mute, ban, approve & message users' },
+    { id: 'beta', label: 'Beta & Bans', icon: 'i-shield', sub: 'Approval mode, testers, bans & abuse strikes', badgeKey: 'pendingBetaRequests' },
+    { id: 'broadcasts', label: 'Broadcasts', icon: 'i-campaign', sub: 'App announcements & Telegram broadcasts' },
+    { id: 'builds', label: 'Builds', icon: 'i-apps', sub: 'Cached builds & channel release notes' },
+    { id: 'wishes', label: 'Wishes', icon: 'i-cake', sub: 'Birthday mode, team birthdays & wishes wall' }
+  ];
+  var badgeCounts = { openTickets: 0, pendingBetaRequests: 0 };
+
+  var ERR_TEXT = {
+    unauthorized: 'Wrong password.',
+    locked: 'Too many wrong attempts. Try again in an hour.',
+    admin_not_configured: 'WISHES_ADMIN_PASSWORD is not set in Vercel yet.',
+    not_configured: 'Wishes database (Upstash Redis) is not connected.',
+    bot_not_connected: 'Bot backend secret (ADMIN_API_SECRET) is not set in Vercel yet.',
+    admin_api_not_configured: 'ADMIN_API_SECRET is not set on the Cloudflare Worker yet.',
+    cannot_ban_admin: 'Cannot ban a bot admin.',
+    cannot_mute_admin: 'Cannot mute a bot admin.',
+    user_id_required: 'Enter a numeric Telegram ID or a @handle who has used the bot.',
+    invalid_target: 'Enter a valid Telegram user ID or @handle.',
+    delivery_failed: 'Could not deliver message (user may have blocked the bot).',
+    no_target_chat: 'No moderated Telegram group is configured.',
+    no_builds_found: 'No cached builds or releases found for that channel.'
+  };
+
+  function el(tag, attrs, children){
+    var node = document.createElement(tag);
+    if (attrs) {
+      Object.keys(attrs).forEach(function(k){
+        var v = attrs[k];
+        if (v === undefined || v === null || v === false) return;
+        if (k === 'class') node.className = v;
+        else if (k === 'text') node.textContent = String(v);
+        else if (k === 'onclick') node.addEventListener('click', v);
+        else if (k === 'style') node.style.cssText = v;
+        else node.setAttribute(k, String(v));
+      });
+    }
+    if (children) {
+      (Array.isArray(children) ? children : [children]).forEach(function(c){
+        if (c === null || c === undefined || c === false) return;
+        node.appendChild(typeof c === 'string' ? document.createTextNode(c) : c);
+      });
+    }
+    return node;
+  }
+
+  function svgIcon(id, cls){
+    var s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    s.setAttribute('class', cls || 'ic');
+    var u = document.createElementNS('http://www.w3.org/2000/svg', 'use');
+    u.setAttribute('href', '#' + id);
+    s.appendChild(u);
+    return s;
+  }
+
+  var snackTimer = null;
+  function toast(msg){
+    var bar = $('snackbar');
+    bar.textContent = msg;
+    bar.classList.add('show');
+    clearTimeout(snackTimer);
+    snackTimer = setTimeout(function(){ bar.classList.remove('show'); }, 2800);
+  }
+
+  function copyText(text, label){
+    var clean = String(text || '').trim();
+    if (!clean) return;
+    function done(){ toast('Copied ' + (label || clean)); }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(clean).then(done).catch(function(){ fallbackCopy(clean, done); });
+    } else {
+      fallbackCopy(clean, done);
+    }
+  }
+  function fallbackCopy(text, cb){
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.cssText = 'position:fixed;left:-9999px;opacity:0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); } catch(e) {}
+    document.body.removeChild(ta);
+    cb();
+  }
+
+  function timeAgo(ts){
+    if (!ts) return '';
+    var diff = Math.max(0, Date.now() - ts);
+    var m = Math.floor(diff / 60000);
+    if (m < 1) return 'just now';
+    if (m < 60) return m + 'm ago';
+    var h = Math.floor(m / 60);
+    if (h < 24) return h + 'h ago';
+    var d = Math.floor(h / 24);
+    if (d < 30) return d + 'd ago';
+    return new Date(ts).toLocaleDateString();
+  }
+
+  function formatBytes(n){
+    if (!n || !Number.isFinite(n)) return '';
+    if (n >= 1024 * 1024) return (n / (1024 * 1024)).toFixed(1) + ' MB';
+    return Math.round(n / 1024) + ' KB';
+  }
+
+  function cleanDisplayName(rawName, username, userId){
+    var n = String(rawName || '').replace(/\s*\(@[a-zA-Z0-9_]+\)\s*/g, '').replace(/\s*\(orig:.*\)\s*/g, '').trim();
+    if (n) return n;
+    if (username) return '@' + String(username).replace(/^@+/, '');
+    if (userId) return 'User ' + userId;
+    return 'Unknown user';
+  }
+
+  function cleanHandle(raw){
+    return String(raw || '').trim().replace(/^@+/, '');
+  }
+
+  function initials(name){
+    var parts = String(name || 'U').replace(/^@/, '').trim().split(/\s+/);
+    if (parts.length >= 2) return (parts[0][0] + parts[1][0]).toUpperCase();
+    return String(parts[0] || 'U').slice(0, 2).toUpperCase();
+  }
+
+  /**
+   * Renders the user identity header requested:
+   * - Display name on top (bold)
+   * - Below it: clickable 1-tap copyable Telegram @handle pill (+ copyable ID chip)
+   */
+  function renderIdentity(info, avatarVariant){
+    var handle = cleanHandle(info.username);
+    var name = cleanDisplayName(info.firstName || info.userName || info.name, handle, info.userId);
+    var av = el('div', { class: 'avatar' + (avatarVariant ? ' ' + avatarVariant : ''), text: initials(name) });
+    var subChildren = [];
+    if (handle) {
+      var fullHandle = '@' + handle;
+      var hBtn = el('button', {
+        type: 'button',
+        class: 'copy-pill',
+        title: 'Click to copy ' + fullHandle,
+        onclick: function(e){ e.stopPropagation(); copyText(fullHandle, fullHandle); }
+      }, [fullHandle, svgIcon('i-copy', 'ic ic-sm')]);
+      subChildren.push(hBtn);
+    } else {
+      subChildren.push(el('span', { class: 'copy-pill none', text: 'No @handle' }));
+    }
+    if (info.userId) {
+      subChildren.push(el('button', {
+        type: 'button',
+        class: 'copy-pill id-pill',
+        title: 'Click to copy user ID',
+        onclick: function(e){ e.stopPropagation(); copyText(String(info.userId), 'ID ' + info.userId); }
+      }, ['ID ' + info.userId]));
+    }
+    return el('div', { class: 'uid-wrap' }, [
+      av,
+      el('div', { class: 'uid-meta' }, [
+        el('div', { class: 'uid-name', text: name, title: name }),
+        el('div', { class: 'uid-sub' }, subChildren)
+      ])
+    ]);
+  }
+
+  function renderEmpty(icon, text){
+    return el('div', { class: 'empty' }, [svgIcon(icon), el('div', { text: text })]);
+  }
+
+  // Theme handling
+  function applyTheme(t){
+    var theme = t === 'dark' ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-theme', theme);
+    try { localStorage.setItem('pm-theme', theme); } catch(e) {}
+    var icId = theme === 'dark' ? 'i-sun' : 'i-moon';
+    ['themeBtnLock', 'themeBtnTop', 'themeBtnRail'].forEach(function(id){
+      var b = $(id);
+      if (!b) return;
+      var u = b.querySelector('use');
+      if (u) u.setAttribute('href', '#' + icId);
+    });
+  }
+  function toggleTheme(){
+    applyTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+  }
+  ['themeBtnLock', 'themeBtnTop', 'themeBtnRail'].forEach(function(id){
+    $(id).addEventListener('click', toggleTheme);
+  });
+  applyTheme(document.documentElement.getAttribute('data-theme'));
+
+  // Modal helpers (no native alert/confirm/prompt)
+  var modalResolver = null;
+  function closeModal(val){
+    $('modalBackdrop').hidden = true;
+    $('modalBody').textContent = '';
+    $('modalActions').textContent = '';
+    if (modalResolver) {
+      var fn = modalResolver;
+      modalResolver = null;
+      fn(val);
+    }
+  }
+  $('modalCloseBtn').addEventListener('click', function(){ closeModal(null); });
+  $('modalBackdrop').addEventListener('click', function(e){
+    if (e.target === $('modalBackdrop')) closeModal(null);
+  });
+  document.addEventListener('keydown', function(e){
+    if (e.key === 'Escape' && !$('modalBackdrop').hidden) closeModal(null);
+  });
+
+  function openModal(opts){
+    $('modalTitle').textContent = opts.title || '';
+    var sub = $('modalSub');
+    if (opts.sub) { sub.textContent = opts.sub; sub.hidden = false; }
+    else { sub.hidden = true; }
+    var body = $('modalBody');
+    body.textContent = '';
+    if (opts.body) {
+      (Array.isArray(opts.body) ? opts.body : [opts.body]).forEach(function(n){
+        if (n) body.appendChild(n);
+      });
+    }
+    var acts = $('modalActions');
+    acts.textContent = '';
+    (opts.actions || []).forEach(function(a){
+      var btn = el('button', {
+        type: 'button',
+        class: 'btn ' + (a.variant || 'btn-tonal'),
+        text: a.label,
+        onclick: function(){
+          if (a.onClick) a.onClick(btn);
+          else closeModal(a.value !== undefined ? a.value : true);
+        }
+      });
+      acts.appendChild(btn);
+    });
+    $('modalBackdrop').hidden = false;
+  }
+
+  function m3Confirm(title, message, confirmLabel, variant){
+    return new Promise(function(resolve){
+      modalResolver = resolve;
+      openModal({
+        title: title,
+        body: el('p', { class: 'sub', style: 'margin:0;color:var(--on-bg)', text: message }),
+        actions: [
+          { label: 'Cancel', variant: 'btn-text', value: false },
+          { label: confirmLabel || 'Confirm', variant: variant || 'btn-filled', value: true }
+        ]
+      });
+    });
+  }
+
+  // API helpers
+  function rawApi(url, opts){
+    opts = opts || {};
+    opts.cache = 'no-store';
+    opts.headers = Object.assign({
+      Authorization: 'Bearer ' + password,
+      Accept: 'application/json'
+    }, opts.headers || {});
+    if (opts.body && typeof opts.body === 'object') {
+      opts.headers['Content-Type'] = 'application/json';
+      opts.body = JSON.stringify(opts.body);
+    }
+    return fetch(url, opts).then(function(r){
+      return r.json().catch(function(){ return {}; }).then(function(d){
+        if (!r.ok) {
+          var e = new Error(d.error || 'server_error');
+          e.status = r.status;
+          e.detail = d.detail || '';
+          throw e;
+        }
+        return d;
+      });
+    });
+  }
+
+  function wishesApi(query, opts){
+    return rawApi('/api/wishes' + query, opts);
+  }
+
+  function botApi(path, opts, params){
+    var qs = 'path=' + encodeURIComponent(path);
+    if (params) {
+      Object.keys(params).forEach(function(k){
+        if (params[k] !== undefined && params[k] !== null && params[k] !== '') {
+          qs += '&' + encodeURIComponent(k) + '=' + encodeURIComponent(params[k]);
+        }
+      });
+    }
+    return rawApi('/api/bot-admin?' + qs, opts).then(function(d){
+      setBotConnected(true);
+      return d;
+    }).catch(function(err){
+      if (err.message === 'bot_not_connected' || err.message === 'admin_api_not_configured') {
+        setBotConnected(false);
+      }
+      throw err;
+    });
+  }
+
+  function setBotConnected(ok){
+    botConnected = ok;
+    $('botOfflineBanner').hidden = ok;
+  }
+
+  function handleErr(err, fallback){
+    if (err.status === 401 || err.status === 429) {
+      lock(ERR_TEXT[err.message] || 'Session locked.');
+      return;
+    }
+    toast(err.detail || ERR_TEXT[err.message] || fallback || 'Something went wrong.');
+  }
+
+  // Navigation
+  function buildNav(){
+    var rail = $('railNav');
+    var bnav = $('bottomNav');
+    rail.textContent = '';
+    bnav.textContent = '';
+    NAV.forEach(function(item){
+      var badgeVal = item.badgeKey ? (badgeCounts[item.badgeKey] || 0) : 0;
+      rail.appendChild(el('button', {
+        type: 'button',
+        class: 'nav-btn' + (item.id === activeTab ? ' active' : ''),
+        'data-tab': item.id,
+        onclick: function(){ switchTab(item.id); }
+      }, [
+        svgIcon(item.icon),
+        el('span', { class: 'nav-label', text: item.label }),
+        item.badgeKey ? el('span', { class: 'nav-badge' + (badgeVal ? '' : ' zero'), 'data-badge': item.badgeKey, text: String(badgeVal) }) : null
+      ]));
+      bnav.appendChild(el('button', {
+        type: 'button',
+        class: 'bnav-btn' + (item.id === activeTab ? ' active' : ''),
+        'data-tab': item.id,
+        onclick: function(){ switchTab(item.id); }
+      }, [
+        el('span', { class: 'bnav-pill' }, svgIcon(item.icon)),
+        el('span', { text: item.label }),
+        item.badgeKey ? el('span', { class: 'bnav-dot' + (badgeVal ? '' : ' zero'), 'data-badge': item.badgeKey, text: String(badgeVal) }) : null
+      ]));
+    });
+  }
+
+  function updateBadges(){
+    ['openTickets', 'pendingBetaRequests'].forEach(function(key){
+      var v = badgeCounts[key] || 0;
+      document.querySelectorAll('[data-badge="' + key + '"]').forEach(function(node){
+        node.textContent = String(v);
+        node.classList.toggle('zero', v <= 0);
+      });
+    });
+  }
+
+  function switchTab(id, skipHash){
+    if (!NAV.some(function(n){ return n.id === id; })) id = 'overview';
+    activeTab = id;
+    NAV.forEach(function(n){
+      var sec = $('tab-' + n.id);
+      if (sec) sec.hidden = n.id !== id;
+      if (n.id === id) {
+        $('pageTitle').textContent = n.label;
+        $('pageSub').textContent = n.sub;
+      }
+    });
+    document.querySelectorAll('[data-tab]').forEach(function(btn){
+      btn.classList.toggle('active', btn.getAttribute('data-tab') === id);
+    });
+    if (!skipHash) {
+      try { history.replaceState(null, '', '#' + id); } catch(e) {}
+    }
+    loadActiveTab();
+  }
+
+  document.querySelectorAll('[data-go]').forEach(function(b){
+    b.addEventListener('click', function(){ switchTab(b.getAttribute('data-go')); });
+  });
+
+  function loadActiveTab(){
+    if (!password) return;
+    if (activeTab === 'overview') return loadOverview();
+    if (activeTab === 'feedback') return loadFeedback();
+    if (activeTab === 'users') return loadUsers();
+    if (activeTab === 'beta') return loadModeration();
+    if (activeTab === 'broadcasts') return loadWishesConfig();
+    if (activeTab === 'builds') return loadBuilds();
+    if (activeTab === 'wishes') { loadWishes(); loadWishesConfig(); }
+  }
+
+  // Auth
+  function lock(msg){
+    password = '';
+    clearInterval(feedbackTimer);
+    feedbackTimer = null;
+    $('app').hidden = true;
+    $('bottomNav').hidden = true;
+    $('locked').hidden = false;
+    $('pw').value = '';
+    $('authErr').textContent = msg || '';
+    $('pw').focus();
+  }
+
+  $('lockBtnRail').addEventListener('click', function(){ lock(''); });
+  $('lockBtnTop').addEventListener('click', function(){ lock(''); });
+  $('refreshBtn').addEventListener('click', function(){ loadActiveTab(); toast('Refreshing...'); });
+
+  $('authForm').addEventListener('submit', function(e){
+    e.preventDefault();
+    var pw = $('pw').value;
+    if (!pw) return;
+    password = pw;
+    $('unlockBtn').disabled = true;
+    $('authErr').textContent = '';
+    wishesApi('?admin=1').then(function(wData){
+      $('pw').value = '';
+      $('locked').hidden = true;
+      $('app').hidden = false;
+      $('bottomNav').hidden = false;
+      renderWishesList(wData);
+      buildNav();
+      var initialHash = (location.hash || '').replace(/^#/, '').toLowerCase();
+      var startTab = NAV.some(function(n){ return n.id === initialHash; }) ? initialHash : 'overview';
+      loadWishesConfig();
+      switchTab(startTab, false);
+      startLiveFeedbackPoller();
+    }).catch(function(err){
+      password = '';
+      $('pw').select();
+      $('authErr').textContent = ERR_TEXT[err.message] || 'Could not reach the server. Try again.';
+    }).then(function(){ $('unlockBtn').disabled = false; });
+  });
+
+  function startLiveFeedbackPoller(){
+    clearInterval(feedbackTimer);
+    feedbackTimer = setInterval(function(){
+      if (!password || document.hidden || !$('fbAuto').checked) return;
+      if (activeTab === 'feedback' && botConnected) loadFeedback(true);
+      else if (activeTab === 'overview' && botConnected) loadOverview(true);
+    }, 30000);
+  }
+
+  // ── OVERVIEW ──────────────────────────────────────────────────────────────
+  function setBetaSegState(required){
+    ['ovBetaSeg', 'betaModeSeg'].forEach(function(id){
+      var root = $(id);
+      if (!root) return;
+      root.querySelectorAll('.seg-b').forEach(function(b){
+        var isApp = b.getAttribute('data-beta') === 'approval';
+        b.setAttribute('aria-checked', String(isApp === Boolean(required)));
+      });
+    });
+    var desc = required
+      ? 'Approval Required · Only approved testers can access beta builds.'
+      : 'Open · Any non-banned user can download beta builds.';
+    $('ovBetaHint').textContent = desc;
+    $('betaModeDesc').textContent = desc;
+  }
+
+  function loadOverview(silent){
+    if (!silent) {
+      $('kpiGrid').innerHTML = '';
+      for (var i = 0; i < 6; i++) $('kpiGrid').appendChild(el('div', { class: 'skeleton' }));
+    }
+    return botApi('overview').then(function(d){
+      moderatedChats = d.moderatedChats || [];
+      badgeCounts.openTickets = d.counts.openTickets || 0;
+      badgeCounts.pendingBetaRequests = d.counts.pendingBetaRequests || 0;
+      updateBadges();
+      setBetaSegState(d.betaApprovalRequired);
+
+      var kpis = [
+        { lbl: 'Bot Users', val: d.counts.users, ic: 'i-users', cls: '', go: 'users' },
+        { lbl: 'Alerts Active', val: d.counts.activeAlerts, ic: 'i-campaign', cls: 'ok', go: 'users' },
+        { lbl: 'Open Feedback', val: d.counts.openTickets, ic: 'i-feedback', cls: 'warn', go: 'feedback' },
+        { lbl: 'Beta Testers', val: d.counts.betaApproved, ic: 'i-science', cls: 'ter', go: 'beta' },
+        { lbl: 'Pending Requests', val: d.counts.pendingBetaRequests, ic: 'i-shield', cls: 'warn', go: 'beta' },
+        { lbl: 'Beta Bans', val: d.counts.betaBans, ic: 'i-ban', cls: 'err', go: 'beta' },
+        { lbl: 'Bot Bans', val: d.counts.botBans, ic: 'i-ban', cls: 'err', go: 'beta' },
+        { lbl: 'Cached Builds', val: d.counts.totalBuilds, ic: 'i-apps', cls: '', go: 'builds' }
+      ];
+      var grid = $('kpiGrid');
+      grid.textContent = '';
+      kpis.forEach(function(k){
+        grid.appendChild(el('button', {
+          type: 'button',
+          class: 'kpi',
+          onclick: function(){ switchTab(k.go); }
+        }, [
+          el('div', { class: 'kpi-top' }, [
+            el('div', { class: 'kpi-ic' + (k.cls ? ' ' + k.cls : '') }, svgIcon(k.ic, 'ic ic-sm'))
+          ]),
+          el('div', { class: 'kpi-val', text: String(k.val || 0) }),
+          el('div', { class: 'kpi-lbl', text: k.lbl })
+        ]));
+      });
+
+      var ot = $('ovTickets');
+      ot.textContent = '';
+      if (!d.recentTickets || !d.recentTickets.length) {
+        ot.appendChild(renderEmpty('i-check', 'No open feedback right now.'));
+      } else {
+        d.recentTickets.slice(0, 5).forEach(function(t){
+          ot.appendChild(renderCompactTicket(t));
+        });
+      }
+
+      var br = $('ovBetaReqs');
+      br.textContent = '';
+      if (!d.pendingBetaRequests || !d.pendingBetaRequests.length) {
+        br.appendChild(renderEmpty('i-science', 'No pending beta requests.'));
+      } else {
+        d.pendingBetaRequests.slice(0, 5).forEach(function(r){
+          br.appendChild(renderBetaReqCard(r, true));
+        });
+      }
+    }).catch(function(err){
+      if (err.message === 'bot_not_connected' || err.message === 'admin_api_not_configured') {
+        $('kpiGrid').textContent = '';
+        $('ovTickets').textContent = '';
+        $('ovBetaReqs').textContent = '';
+        $('ovTickets').appendChild(renderEmpty('i-warn', 'Connect ADMIN_API_SECRET to view live bot feedback.'));
+        $('ovBetaReqs').appendChild(renderEmpty('i-cake', 'Wishes & App Announcements tabs are ready now!'));
+        return;
+      }
+      handleErr(err, 'Could not load overview.');
+    });
+  }
+
+  function toggleBetaMode(required){
+    botApi('beta/mode', { method: 'POST', body: { required: required } }).then(function(d){
+      setBetaSegState(d.betaApprovalRequired);
+      toast(d.betaApprovalRequired ? 'Beta set to Approval Required' : 'Beta set to Open');
+    }).catch(function(err){ handleErr(err, 'Could not update beta mode.'); });
+  }
+  ['ovBetaSeg', 'betaModeSeg'].forEach(function(id){
+    $(id).querySelectorAll('.seg-b').forEach(function(b){
+      b.addEventListener('click', function(){
+        toggleBetaMode(b.getAttribute('data-beta') === 'approval');
+      });
+    });
+  });
+
+  $('ovQuickMod').addEventListener('click', openQuickModModal);
+
+  // ── FEEDBACK ──────────────────────────────────────────────────────────────
+  var CAT_META = {
+    bug: { label: 'Bug', cls: 'badge-err' },
+    perf: { label: 'Performance', cls: 'badge-warn' },
+    feat: { label: 'Feature', cls: 'badge-p' },
+    ui: { label: 'UI', cls: 'badge-ter' }
+  };
+
+  function renderCompactTicket(t){
+    var cat = CAT_META[t.category] || CAT_META.bug;
+    return el('div', { class: 'item-card compact' }, [
+      el('div', { class: 'item-head' }, [
+        renderIdentity({ userId: t.userId, firstName: t.userName, username: t.username }),
+        el('div', { class: 'row', style: 'gap:6px' }, [
+          el('span', { class: 'badge ' + cat.cls, text: cat.label }),
+          el('span', { class: 'muted', text: timeAgo(t.updatedAt || t.createdAt) })
+        ])
+      ]),
+      el('p', { class: 'item-msg', text: (t.summary || t.message || '').slice(0, 220) }),
+      el('div', { class: 'row' }, [
+        el('button', { class: 'btn btn-tonal btn-sm', type: 'button', onclick: function(){ switchTab('feedback'); } }, [svgIcon('i-reply', 'ic ic-sm'), 'Open & Reply'])
+      ])
+    ]);
+  }
+
+  function loadFeedback(silent){
+    if (!silent) {
+      $('fbList').textContent = '';
+      for (var i = 0; i < 3; i++) $('fbList').appendChild(el('div', { class: 'skeleton' }));
+    }
+    return botApi('feedback', null, {
+      status: fbState.status,
+      category: fbState.category,
+      q: fbState.q
+    }).then(function(d){
+      moderatedChats = d.moderatedChats || moderatedChats;
+      allTickets = d.tickets || [];
+      badgeCounts.openTickets = d.openCount || 0;
+      updateBadges();
+      renderFeedbackList();
+    }).catch(function(err){
+      if (err.message === 'bot_not_connected' || err.message === 'admin_api_not_configured') {
+        $('fbList').textContent = '';
+        $('fbList').appendChild(renderEmpty('i-warn', 'Connect ADMIN_API_SECRET in Vercel to see live feedback.'));
+        return;
+      }
+      handleErr(err, 'Could not load feedback.');
+    });
+  }
+
+  function renderFeedbackList(){
+    var list = $('fbList');
+    list.textContent = '';
+    if (!allTickets.length) {
+      list.appendChild(renderEmpty('i-feedback', 'No feedback matches this filter.'));
+      return;
+    }
+    allTickets.forEach(function(t){
+      var cat = CAT_META[t.category] || CAT_META.bug;
+      var badges = [
+        el('span', { class: 'badge ' + cat.cls, text: cat.label }),
+        el('span', { class: 'badge ' + (t.status === 'resolved' ? 'badge-ok' : 'badge-p'), text: t.status === 'resolved' ? 'Resolved' : 'Open' }),
+        el('span', { class: 'badge mono', text: '#' + t.ticketId })
+      ];
+      if (t.build && t.build !== 'unknown') badges.push(el('span', { class: 'badge', text: t.build === 'test' ? 'Beta build' : 'Stable build' }));
+      if (t.severity) badges.push(el('span', { class: 'badge', text: 'Severity: ' + t.severity }));
+      if (t.deviceInfo) badges.push(el('span', { class: 'badge', text: t.deviceInfo }));
+      if (t.source) badges.push(el('span', { class: 'badge', text: 'via ' + t.source }));
+      if (t.itemCount > 1) badges.push(el('span', { class: 'badge', text: t.itemCount + ' items' }));
+      if (t.betaApproved) badges.push(el('span', { class: 'badge badge-ter', text: 'Beta tester' }));
+      if (t.betaBanned) badges.push(el('span', { class: 'badge badge-warn', text: 'Beta banned' }));
+      if (t.botBanned) badges.push(el('span', { class: 'badge badge-err', text: 'Bot banned' }));
+
+      var card = el('div', { class: 'item-card' + (t.status === 'resolved' ? ' resolved' : '') }, [
+        el('div', { class: 'item-head' }, [
+          renderIdentity({ userId: t.userId, firstName: t.userName, username: t.username }, t.botBanned ? 'err' : ''),
+          el('span', { class: 'muted', text: timeAgo(t.updatedAt || t.createdAt) })
+        ]),
+        el('div', { class: 'chip-row' }, badges),
+        t.summary ? el('div', { style: 'font-weight:750;font-size:.92rem', text: t.summary }) : null,
+        el('p', { class: 'item-msg', text: t.message })
+      ]);
+
+      if (t.replies && t.replies.length) {
+        var thread = el('div', { class: 'thread' });
+        t.replies.forEach(function(rep){
+          thread.appendChild(el('div', { class: 'bubble' + (rep.from === 'admin' ? ' admin' : '') }, [
+            el('div', { class: 'bubble-meta', text: (rep.from === 'admin' ? 'Admin' : 'User') + ' · ' + rep.source + ' · ' + timeAgo(rep.createdAt) }),
+            el('p', { text: rep.text })
+          ]));
+        });
+        card.appendChild(thread);
+      }
+
+      var replyBox = el('div', { hidden: true, style: 'display:flex;flex-direction:column;gap:8px' });
+      var replyInput = el('textarea', { class: 'textarea', rows: '2', placeholder: 'Write a reply to send directly on Telegram...' });
+      var sendBtn = el('button', {
+        class: 'btn btn-filled btn-sm',
+        type: 'button',
+        onclick: function(){
+          var text = replyInput.value.trim();
+          if (!text) return toast('Write a reply first.');
+          sendBtn.disabled = true;
+          botApi('feedback/reply', { method: 'POST', body: { ticketId: t.ticketId, message: text } }).then(function(){
+            toast('Reply delivered on Telegram!');
+            loadFeedback(true);
+          }).catch(function(err){
+            sendBtn.disabled = false;
+            handleErr(err, 'Could not deliver reply.');
+          });
+        }
+      }, [svgIcon('i-send', 'ic ic-sm'), 'Send Reply']);
+      replyBox.appendChild(replyInput);
+      replyBox.appendChild(el('div', { class: 'row' }, [
+        sendBtn,
+        el('button', { class: 'btn btn-text btn-sm', type: 'button', text: 'Cancel', onclick: function(){ replyBox.hidden = true; } })
+      ]));
+
+      var nextStatus = t.status === 'resolved' ? 'open' : 'resolved';
+      var acts = el('div', { class: 'row' }, [
+        el('button', { class: 'btn btn-filled btn-sm', type: 'button', onclick: function(){
+          replyBox.hidden = !replyBox.hidden;
+          if (!replyBox.hidden) replyInput.focus();
+        } }, [svgIcon('i-reply', 'ic ic-sm'), 'Reply']),
+        el('button', { class: 'btn ' + (nextStatus === 'resolved' ? 'btn-ok' : 'btn-tonal') + ' btn-sm', type: 'button', onclick: function(){
+          botApi('feedback/status', { method: 'POST', body: { ticketId: t.ticketId, status: nextStatus, notify: nextStatus === 'resolved' } }).then(function(){
+            toast(nextStatus === 'resolved' ? 'Marked resolved' : 'Reopened ticket');
+            loadFeedback(true);
+          }).catch(function(err){ handleErr(err, 'Could not update status.'); });
+        } }, [svgIcon('i-check', 'ic ic-sm'), nextStatus === 'resolved' ? 'Resolve' : 'Reopen']),
+        el('button', { class: 'btn btn-tonal btn-sm', type: 'button', onclick: function(){
+          openUserModal({
+            userId: t.userId,
+            firstName: cleanDisplayName(t.userName, t.username, t.userId),
+            username: t.username,
+            betaApproved: t.betaApproved,
+            betaBanned: t.betaBanned,
+            botBanned: t.botBanned,
+            isAdmin: t.isAdmin,
+            strikes: [],
+            strikeTotal: 0
+          }, function(){ loadFeedback(true); });
+        } }, [svgIcon('i-shield', 'ic ic-sm'), 'User Actions']),
+        el('button', { class: 'btn btn-danger btn-sm', type: 'button', onclick: function(){
+          m3Confirm('Delete feedback?', 'Remove ticket #' + t.ticketId + ' from the admin inbox? (The Telegram copy stays untouched.)', 'Delete', 'btn-danger').then(function(ok){
+            if (!ok) return;
+            botApi('feedback', { method: 'DELETE' }, { ticketId: t.ticketId }).then(function(){
+              toast('Ticket deleted');
+              loadFeedback(true);
+            }).catch(function(err){ handleErr(err, 'Could not delete ticket.'); });
+          });
+        } }, [svgIcon('i-delete', 'ic ic-sm'), 'Delete'])
+      ]);
+
+      card.appendChild(acts);
+      card.appendChild(replyBox);
+      list.appendChild(card);
+    });
+  }
+
+  $('fbStatusChips').querySelectorAll('.fchip').forEach(function(b){
+    b.addEventListener('click', function(){
+      $('fbStatusChips').querySelectorAll('.fchip').forEach(function(x){ x.classList.remove('active'); });
+      b.classList.add('active');
+      fbState.status = b.getAttribute('data-st');
+      loadFeedback();
+    });
+  });
+  $('fbCatChips').querySelectorAll('.fchip').forEach(function(b){
+    b.addEventListener('click', function(){
+      $('fbCatChips').querySelectorAll('.fchip').forEach(function(x){ x.classList.remove('active'); });
+      b.classList.add('active');
+      fbState.category = b.getAttribute('data-cat');
+      loadFeedback();
+    });
+  });
+  var fbSearchTimer = null;
+  $('fbSearch').addEventListener('input', function(){
+    clearTimeout(fbSearchTimer);
+    fbSearchTimer = setTimeout(function(){
+      fbState.q = $('fbSearch').value.trim();
+      loadFeedback();
+    }, 240);
+  });
+
+  // ── USERS ─────────────────────────────────────────────────────────────────
+  function loadUsers(){
+    $('usrGrid').textContent = '';
+    for (var i = 0; i < 6; i++) $('usrGrid').appendChild(el('div', { class: 'skeleton' }));
+    return botApi('users').then(function(d){
+      allUsers = d.users || [];
+      moderatedChats = d.moderatedChats || moderatedChats;
+      renderUsers();
+    }).catch(function(err){
+      if (err.message === 'bot_not_connected' || err.message === 'admin_api_not_configured') {
+        $('usrGrid').textContent = '';
+        $('usrCount').textContent = '';
+        $('usrGrid').appendChild(renderEmpty('i-warn', 'Connect ADMIN_API_SECRET in Vercel to manage users.'));
+        return;
+      }
+      handleErr(err, 'Could not load users.');
+    });
+  }
+
+  function renderUsers(){
+    var q = usrState.q.toLowerCase();
+    var filtered = allUsers.filter(function(u){
+      if (usrState.filter === 'alerts' && !u.alertsEnabled) return false;
+      if (usrState.filter === 'muted' && u.alertsEnabled) return false;
+      if (usrState.filter === 'beta' && !u.betaApproved) return false;
+      if (usrState.filter === 'betaban' && !u.betaBanned) return false;
+      if (usrState.filter === 'botban' && !u.botBanned) return false;
+      if (usrState.filter === 'strikes' && !(u.strikeTotal > 0)) return false;
+      if (q) {
+        var hay = [u.firstName || '', u.username || '', String(u.userId)].join(' ').toLowerCase();
+        if (hay.indexOf(q) === -1) return false;
+      }
+      return true;
+    });
+
+    $('usrCount').textContent = 'Showing ' + filtered.length + ' of ' + allUsers.length + ' users';
+    var grid = $('usrGrid');
+    grid.textContent = '';
+    if (!filtered.length) {
+      grid.appendChild(renderEmpty('i-users', 'No users match this filter.'));
+      return;
+    }
+
+    filtered.forEach(function(u){
+      var chips = [];
+      if (u.isAdmin) chips.push(el('span', { class: 'badge badge-p', text: 'Admin' }));
+      if (u.hasStartedBot && !u.alertsEnabled) chips.push(el('span', { class: 'badge', text: 'Alerts muted' }));
+      if (u.betaApproved) chips.push(el('span', { class: 'badge badge-ter', text: 'Beta' }));
+      if (u.betaBanned) chips.push(el('span', { class: 'badge badge-warn', text: 'Beta banned' }));
+      if (u.botBanned) chips.push(el('span', { class: 'badge badge-err', text: 'Bot banned' }));
+      if (u.strikeTotal > 0) chips.push(el('span', { class: 'badge badge-warn', text: u.strikeTotal + ' strike' + (u.strikeTotal === 1 ? '' : 's') }));
+      if (u.ticketCount > 0) chips.push(el('span', { class: 'badge', text: u.ticketCount + ' report' + (u.ticketCount === 1 ? '' : 's') }));
+
+      grid.appendChild(el('div', { class: 'user-card' }, [
+        renderIdentity(u, u.botBanned ? 'err' : u.betaApproved ? 'ter' : ''),
+        chips.length ? el('div', { class: 'chip-row' }, chips) : null,
+        el('div', { class: 'row-between' }, [
+          el('span', { class: 'muted', text: u.joinedAt ? 'Seen ' + timeAgo(u.joinedAt) : '' }),
+          el('div', { class: 'row', style: 'gap:6px' }, [
+            !u.isAdmin ? el('button', {
+              class: 'btn ' + (u.betaApproved ? 'btn-outlined' : 'btn-tonal') + ' btn-sm',
+              type: 'button',
+              text: u.betaApproved ? 'Revoke Beta' : 'Approve Beta',
+              onclick: function(){
+                var ep = u.betaApproved ? 'beta/revoke' : 'beta/approve';
+                botApi(ep, { method: 'POST', body: { userId: u.userId, username: u.username, firstName: u.firstName } }).then(function(){
+                  toast(u.betaApproved ? 'Beta access revoked' : 'Beta access approved');
+                  loadUsers();
+                }).catch(function(err){ handleErr(err); });
+              }
+            }) : null,
+            el('button', {
+              class: 'btn btn-filled btn-sm',
+              type: 'button',
+              text: 'Manage',
+              onclick: function(){ openUserModal(u, loadUsers); }
+            })
+          ])
+        ])
+      ]));
+    });
+  }
+
+  $('usrFilterChips').querySelectorAll('.fchip').forEach(function(b){
+    b.addEventListener('click', function(){
+      $('usrFilterChips').querySelectorAll('.fchip').forEach(function(x){ x.classList.remove('active'); });
+      b.classList.add('active');
+      usrState.filter = b.getAttribute('data-uf');
+      renderUsers();
+    });
+  });
+  $('usrSearch').addEventListener('input', function(){
+    usrState.q = $('usrSearch').value.trim();
+    renderUsers();
+  });
+  $('usrQuickActionBtn').addEventListener('click', openQuickModModal);
+
+  function openUserModal(u, onDone){
+    var refresh = onDone || function(){};
+    var chatSelect = el('select', { class: 'select' });
+    (moderatedChats.length ? moderatedChats : [{ chatId: '', label: 'Default support group' }]).forEach(function(c){
+      chatSelect.appendChild(el('option', { value: String(c.chatId), text: c.label }));
+    });
+    var durSelect = el('select', { class: 'select' }, [
+      el('option', { value: '15m', text: '15 minutes' }),
+      el('option', { value: '1h', text: '1 hour', selected: 'selected' }),
+      el('option', { value: '6h', text: '6 hours' }),
+      el('option', { value: '1d', text: '1 day' }),
+      el('option', { value: '1w', text: '1 week' }),
+      el('option', { value: 'forever', text: 'Forever' })
+    ]);
+    var reasonInput = el('input', { class: 'input', type: 'text', maxlength: '200', placeholder: 'Optional reason (for ban)...' });
+    var dmInput = el('textarea', { class: 'textarea', rows: '2', placeholder: 'Send a direct message from the bot...' });
+
+    var body = [
+      renderIdentity(u, u.botBanned ? 'err' : u.betaApproved ? 'ter' : ''),
+      el('div', { class: 'card-tonal', style: 'padding:14px' }, [
+        el('div', { style: 'font-weight:750;font-size:.86rem;margin-bottom:8px', text: 'Direct message' }),
+        dmInput,
+        el('div', { class: 'row', style: 'margin-top:8px' }, [
+          el('button', { class: 'btn btn-filled btn-sm', type: 'button', onclick: function(){
+            var msg = dmInput.value.trim();
+            if (!msg) return toast('Enter a message first.');
+            botApi('user/dm', { method: 'POST', body: { userId: u.userId, message: msg } }).then(function(){
+              dmInput.value = '';
+              toast('Message sent!');
+            }).catch(function(err){ handleErr(err); });
+          } }, [svgIcon('i-send', 'ic ic-sm'), 'Send DM'])
+        ])
+      ])
+    ];
+
+    if (!u.isAdmin) {
+      body.push(el('div', { class: 'card-tonal', style: 'padding:14px' }, [
+        el('div', { style: 'font-weight:750;font-size:.86rem;margin-bottom:8px', text: 'Beta & Bans' }),
+        reasonInput,
+        el('div', { class: 'action-grid', style: 'margin-top:10px' }, [
+          el('button', {
+            class: 'btn ' + (u.betaApproved ? 'btn-outlined' : 'btn-ok') + ' btn-sm',
+            type: 'button',
+            text: u.betaApproved ? 'Revoke Beta' : 'Approve Beta',
+            onclick: function(){
+              botApi(u.betaApproved ? 'beta/revoke' : 'beta/approve', {
+                method: 'POST',
+                body: { userId: u.userId, username: u.username, firstName: u.firstName }
+              }).then(function(){
+                toast(u.betaApproved ? 'Revoked beta access' : 'Approved for beta!');
+                closeModal(true); refresh();
+              }).catch(function(err){ handleErr(err); });
+            }
+          }),
+          el('button', {
+            class: 'btn ' + (u.betaBanned ? 'btn-ok' : 'btn-warn') + ' btn-sm',
+            type: 'button',
+            text: u.betaBanned ? 'Unban from Beta' : 'Ban from Beta',
+            onclick: function(){
+              botApi(u.betaBanned ? 'unban/beta' : 'ban/beta', {
+                method: 'POST',
+                body: { userId: u.userId, username: u.username, reason: reasonInput.value.trim() }
+              }).then(function(){
+                toast(u.betaBanned ? 'Beta ban lifted' : 'Banned from beta');
+                closeModal(true); refresh();
+              }).catch(function(err){ handleErr(err); });
+            }
+          }),
+          el('button', {
+            class: 'btn ' + (u.botBanned ? 'btn-ok' : 'btn-danger') + ' btn-sm',
+            type: 'button',
+            text: u.botBanned ? 'Unban from Bot' : 'Ban from Bot',
+            onclick: function(){
+              botApi(u.botBanned ? 'unban/bot' : 'ban/bot', {
+                method: 'POST',
+                body: { userId: u.userId, username: u.username, reason: reasonInput.value.trim() }
+              }).then(function(){
+                toast(u.botBanned ? 'Bot ban lifted' : 'Banned from entire bot');
+                closeModal(true); refresh();
+              }).catch(function(err){ handleErr(err); });
+            }
+          })
+        ])
+      ]));
+
+      body.push(el('div', { class: 'card-tonal', style: 'padding:14px' }, [
+        el('div', { style: 'font-weight:750;font-size:.86rem;margin-bottom:8px', text: 'Group Mute & Strikes' }),
+        el('div', { class: 'form-grid', style: 'margin-bottom:10px' }, [chatSelect, durSelect]),
+        el('div', { class: 'row' }, [
+          el('button', { class: 'btn btn-warn btn-sm', type: 'button', onclick: function(){
+            botApi('mute', { method: 'POST', body: { userId: u.userId, chatId: chatSelect.value, duration: durSelect.value } }).then(function(r){
+              toast('Muted for ' + r.duration);
+            }).catch(function(err){ handleErr(err); });
+          } }, [svgIcon('i-mute', 'ic ic-sm'), 'Mute']),
+          el('button', { class: 'btn btn-ok btn-sm', type: 'button', text: 'Unmute', onclick: function(){
+            botApi('unmute', { method: 'POST', body: { userId: u.userId, chatId: chatSelect.value } }).then(function(){
+              toast('User unmuted');
+            }).catch(function(err){ handleErr(err); });
+          } }),
+          el('button', { class: 'btn btn-tonal btn-sm', type: 'button', text: 'Reset Strikes' + (u.strikeTotal ? ' (' + u.strikeTotal + ')' : ''), onclick: function(){
+            botApi('strikes/reset', { method: 'POST', body: { userId: u.userId } }).then(function(){
+              toast('Strikes cleared & unmuted');
+              closeModal(true); refresh();
+            }).catch(function(err){ handleErr(err); });
+          } })
+        ])
+      ]));
+    }
+
+    openModal({
+      title: 'Manage user',
+      body: body,
+      actions: [{ label: 'Close', variant: 'btn-tonal', value: false }]
+    });
+  }
+
+  function openQuickModModal(preset){
+    var targetInput = el('input', { class: 'input', type: 'text', placeholder: '@username or numeric Telegram ID' });
+    var actionSelect = el('select', { class: 'select' }, [
+      el('option', { value: 'ban/bot', text: 'Ban from entire bot' }),
+      el('option', { value: 'unban/bot', text: 'Unban from entire bot' }),
+      el('option', { value: 'ban/beta', text: 'Ban from Beta builds' }),
+      el('option', { value: 'unban/beta', text: 'Unban from Beta builds' }),
+      el('option', { value: 'beta/approve', text: 'Approve for Beta access' }),
+      el('option', { value: 'beta/revoke', text: 'Revoke Beta access' }),
+      el('option', { value: 'mute', text: 'Mute in group' }),
+      el('option', { value: 'unmute', text: 'Unmute in group' })
+    ]);
+    if (typeof preset === 'string') actionSelect.value = preset;
+
+    var durSelect = el('select', { class: 'select' }, [
+      el('option', { value: '15m', text: '15 minutes' }),
+      el('option', { value: '1h', text: '1 hour', selected: 'selected' }),
+      el('option', { value: '6h', text: '6 hours' }),
+      el('option', { value: '1d', text: '1 day' }),
+      el('option', { value: '1w', text: '1 week' }),
+      el('option', { value: 'forever', text: 'Forever' })
+    ]);
+    var chatSelect = el('select', { class: 'select' });
+    (moderatedChats.length ? moderatedChats : [{ chatId: '', label: 'Default support group' }]).forEach(function(c){
+      chatSelect.appendChild(el('option', { value: String(c.chatId), text: c.label }));
+    });
+    var reasonInput = el('input', { class: 'input', type: 'text', maxlength: '200', placeholder: 'Optional reason' });
+    var muteWrap = el('div', { class: 'form-grid', hidden: actionSelect.value !== 'mute' && actionSelect.value !== 'unmute' }, [chatSelect, durSelect]);
+    var reasonWrap = el('div', { class: 'field', hidden: actionSelect.value.indexOf('ban/') !== 0 }, [el('label', { text: 'Reason (optional)' }), reasonInput]);
+
+    actionSelect.addEventListener('change', function(){
+      var v = actionSelect.value;
+      muteWrap.hidden = v !== 'mute' && v !== 'unmute';
+      durSelect.hidden = v !== 'mute';
+      reasonWrap.hidden = v.indexOf('ban/') !== 0;
+    });
+
+    openModal({
+      title: 'Quick User Action',
+      sub: 'Works with numeric ID or @username (supports pending username bans)',
+      body: [
+        el('div', { class: 'field' }, [el('label', { text: 'Action' }), actionSelect]),
+        el('div', { class: 'field' }, [el('label', { text: 'User ID or @handle' }), targetInput]),
+        muteWrap,
+        reasonWrap
+      ],
+      actions: [
+        { label: 'Cancel', variant: 'btn-text', value: false },
+        { label: 'Apply', variant: 'btn-filled', onClick: function(btn){
+          var raw = targetInput.value.trim();
+          if (!raw) return toast('Enter a @handle or Telegram ID.');
+          var payload = /^\d+$/.test(raw) ? { userId: raw } : { username: raw };
+          var ep = actionSelect.value;
+          if (ep.indexOf('ban/') === 0) payload.reason = reasonInput.value.trim();
+          if (ep === 'mute' || ep === 'unmute') payload.chatId = chatSelect.value;
+          if (ep === 'mute') payload.duration = durSelect.value;
+          btn.disabled = true;
+          botApi(ep, { method: 'POST', body: payload }).then(function(r){
+            toast(r.pending ? 'Pending ban saved for ' + raw : 'Done!');
+            closeModal(true);
+            loadActiveTab();
+          }).catch(function(err){
+            btn.disabled = false;
+            handleErr(err, 'Action failed.');
+          });
+        } }
+      ]
+    });
+  }
+
+  // ── BETA & BANS ───────────────────────────────────────────────────────────
+  function renderBetaReqCard(r, compact){
+    return el('div', { class: 'item-card' + (compact ? ' compact' : '') }, [
+      el('div', { class: 'item-head' }, [
+        renderIdentity({ userId: r.userId, firstName: r.firstName, username: r.username }),
+        el('span', { class: 'muted', text: timeAgo(r.requestedAt) })
+      ]),
+      r.note ? el('p', { class: 'item-msg', text: r.note }) : null,
+      el('div', { class: 'row' }, [
+        el('button', { class: 'btn btn-ok btn-sm', type: 'button', onclick: function(){
+          botApi('beta/approve', { method: 'POST', body: { userId: r.userId, username: r.username, firstName: r.firstName } }).then(function(){
+            toast('Approved for beta!');
+            loadActiveTab();
+          }).catch(function(err){ handleErr(err); });
+        } }, [svgIcon('i-check', 'ic ic-sm'), 'Approve']),
+        el('button', { class: 'btn btn-danger btn-sm', type: 'button', onclick: function(){
+          botApi('beta/decline', { method: 'POST', body: { userId: r.userId, notify: false } }).then(function(){
+            toast('Request declined');
+            loadActiveTab();
+          }).catch(function(err){ handleErr(err); });
+        } }, 'Decline')
+      ])
+    ]);
+  }
+
+  function loadModeration(){
+    return botApi('moderation').then(function(d){
+      moderatedChats = d.moderatedChats || moderatedChats;
+      setBetaSegState(d.betaApprovalRequired);
+      badgeCounts.pendingBetaRequests = (d.betaRequests || []).length;
+      updateBadges();
+
+      var reqList = $('betaReqList'); reqList.textContent = '';
+      if (!d.betaRequests || !d.betaRequests.length) reqList.appendChild(renderEmpty('i-science', 'No pending beta requests.'));
+      else d.betaRequests.forEach(function(r){ reqList.appendChild(renderBetaReqCard(r, false)); });
+
+      var appList = $('betaApprovedList'); appList.textContent = '';
+      if (!d.betaApprovals || !d.betaApprovals.length) appList.appendChild(renderEmpty('i-users', 'No approved beta testers yet.'));
+      else d.betaApprovals.forEach(function(a){
+        appList.appendChild(el('div', { class: 'item-card compact' }, [
+          el('div', { class: 'item-head' }, [
+            renderIdentity(a, 'ter'),
+            el('button', { class: 'btn btn-outlined btn-sm', type: 'button', text: 'Revoke', onclick: function(){
+              botApi('beta/revoke', { method: 'POST', body: { userId: a.userId } }).then(function(){
+                toast('Revoked beta access'); loadModeration();
+              }).catch(function(err){ handleErr(err); });
+            } })
+          ])
+        ]));
+      });
+
+      var strikeBox = $('strikeList'); strikeBox.textContent = '';
+      if (!d.strikes || !d.strikes.length) strikeBox.appendChild(renderEmpty('i-check', 'No active abuse strikes.'));
+      else d.strikes.forEach(function(s){
+        strikeBox.appendChild(el('div', { class: 'item-card compact' }, [
+          el('div', { class: 'item-head' }, [
+            renderIdentity(s, 'err'),
+            el('span', { class: 'badge badge-warn', text: s.count + ' strike' + (s.count === 1 ? '' : 's') })
+          ]),
+          el('div', { class: 'row-between' }, [
+            el('span', { class: 'muted', text: 'Group ' + s.chatId + ' · ' + timeAgo(s.lastStrikeAt) }),
+            el('button', { class: 'btn btn-ok btn-sm', type: 'button', text: 'Reset & Unmute', onclick: function(){
+              botApi('strikes/reset', { method: 'POST', body: { userId: s.userId, chatId: s.chatId } }).then(function(){
+                toast('Strikes cleared & unmuted'); loadModeration();
+              }).catch(function(err){ handleErr(err); });
+            } })
+          ])
+        ]));
+      });
+
+      function renderBanList(targetId, bans, pendingBans, unbanEndpoint){
+        var box = $(targetId); box.textContent = '';
+        var all = [];
+        (bans || []).forEach(function(b){ all.push(Object.assign({ pending: false }, b)); });
+        (pendingBans || []).forEach(function(b){ all.push(Object.assign({ pending: true }, b)); });
+        if (!all.length) { box.appendChild(renderEmpty('i-check', 'No active bans.')); return; }
+        all.forEach(function(b){
+          box.appendChild(el('div', { class: 'item-card compact' }, [
+            el('div', { class: 'item-head' }, [
+              renderIdentity({ userId: b.userId, firstName: b.firstName, username: b.username }, 'err'),
+              el('button', { class: 'btn btn-ok btn-sm', type: 'button', text: 'Unban', onclick: function(){
+                botApi(unbanEndpoint, { method: 'POST', body: b.userId ? { userId: b.userId, username: b.username } : { username: b.username } }).then(function(){
+                  toast('Ban lifted'); loadModeration();
+                }).catch(function(err){ handleErr(err); });
+              } })
+            ]),
+            el('div', { class: 'row', style: 'gap:6px' }, [
+              b.pending ? el('span', { class: 'badge badge-warn', text: 'Pending ID' }) : null,
+              b.reason ? el('span', { class: 'muted', text: 'Reason: ' + b.reason }) : el('span', { class: 'muted', text: 'Banned ' + timeAgo(b.bannedAt) })
+            ])
+          ]));
+        });
+      }
+
+      renderBanList('betaBanList', d.betaBans, d.pendingBetaBans, 'unban/beta');
+      renderBanList('botBanList', d.botBans, d.pendingBotBans, 'unban/bot');
+    }).catch(function(err){
+      if (err.message === 'bot_not_connected' || err.message === 'admin_api_not_configured') {
+        ['betaReqList', 'betaApprovedList', 'strikeList', 'betaBanList', 'botBanList'].forEach(function(id){
+          $(id).textContent = '';
+          $(id).appendChild(renderEmpty('i-warn', 'Connect ADMIN_API_SECRET in Vercel to manage beta & bans.'));
+        });
+        return;
+      }
+      handleErr(err, 'Could not load moderation data.');
+    });
+  }
+
+  $('addTesterBtn').addEventListener('click', function(){ openQuickModModal('beta/approve'); });
+  $('addBetaBanBtn').addEventListener('click', function(){ openQuickModModal('ban/beta'); });
+  $('addBotBanBtn').addEventListener('click', function(){ openQuickModModal('ban/bot'); });
+
+  // ── BROADCASTS & APP ANNOUNCEMENTS ────────────────────────────────────────
+  var ANN_ERR = {
+    title_required: 'Add a title.',
+    message_required: 'Add a message.',
+    invalid_url: 'The button link must start with https://',
+    button_label_required: 'Add button text for the link.',
+    invalid_until: 'Pick a valid date.'
+  };
+
+  function renderAnnouncements(list){
+    var box = $('annList'); box.textContent = '';
+    if (!list || !list.length) { box.appendChild(renderEmpty('i-campaign', 'No published app announcements yet.')); return; }
+    list.forEach(function(a, i){
+      box.appendChild(el('div', { class: 'item-card compact' }, [
+        el('div', { class: 'item-head' }, [
+          el('div', { style: 'min-width:0' }, [
+            el('div', { style: 'font-weight:750;font-size:.98rem', text: (i === 0 ? 'Newest · ' : '') + a.title }),
+            el('div', { class: 'muted', text: new Date(a.publishedAt).toLocaleString() + (a.until ? ' · until ' + a.until : '') + (a.buttonUrl ? ' · ' + a.buttonLabel : '') })
+          ]),
+          el('button', { class: 'btn btn-danger btn-sm', type: 'button', text: 'Delete', onclick: function(){
+            m3Confirm('Delete announcement?', 'Remove this announcement from the app inbox?', 'Delete', 'btn-danger').then(function(ok){
+              if (!ok) return;
+              wishesApi('?announcement=' + encodeURIComponent(a.id), { method: 'DELETE' }).then(function(d){
+                renderAnnouncements(d.announcements);
+                toast('Announcement deleted');
+              }).catch(function(err){ handleErr(err, 'Could not delete announcement.'); });
+            });
+          } })
+        ]),
+        el('p', { class: 'item-msg', text: a.message })
+      ]));
+    });
+  }
+
+  $('annForm').addEventListener('submit', function(e){
+    e.preventDefault();
+    var payload = {
+      title: $('annTitle').value,
+      message: $('annMsg').value,
+      buttonLabel: $('annBtn').value,
+      buttonUrl: $('annUrl').value,
+      until: $('annUntil').value
+    };
+    var alsoTg = $('annAlsoTg').checked;
+    m3Confirm('Publish announcement?', alsoTg ? 'Send to every app user AND broadcast to Telegram subscribers?' : 'Publish this announcement to every app user?', 'Publish', 'btn-filled').then(function(ok){
+      if (!ok) return;
+      $('annSubmitBtn').disabled = true;
+      $('annHint').textContent = 'Publishing...';
+      wishesApi('?announcement=1', { method: 'PUT', body: payload }).then(function(d){
+        renderAnnouncements(d.announcements);
+        if (alsoTg) {
+          return botApi('broadcast', { method: 'POST', body: {
+            title: payload.title,
+            message: payload.message,
+            buttonLabel: payload.buttonLabel,
+            buttonUrl: payload.buttonUrl,
+            respectMuted: true
+          } }).then(function(r){
+            $('annHint').textContent = 'Published to app & Telegram (sent ' + r.result.sent + '/' + r.result.attempted + ').';
+            toast('Published everywhere!');
+          }).catch(function(){
+            $('annHint').textContent = 'Published to app (Telegram broadcast failed).';
+            toast('App published; Telegram failed');
+          });
+        }
+        $('annHint').textContent = 'Published to app inbox and popup.';
+        toast('Announcement published!');
+      }).then(function(){
+        ['annTitle', 'annMsg', 'annBtn', 'annUrl', 'annUntil'].forEach(function(id){ $(id).value = ''; });
+        $('annAlsoTg').checked = false;
+      }).catch(function(err){
+        $('annHint').textContent = ANN_ERR[err.message] || ERR_TEXT[err.message] || 'Could not publish announcement.';
+      }).then(function(){ $('annSubmitBtn').disabled = false; });
+    });
+  });
+
+  $('bcForm').addEventListener('submit', function(e){
+    e.preventDefault();
+    var payload = {
+      title: $('bcTitle').value.trim(),
+      message: $('bcMsg').value.trim(),
+      buttonLabel: $('bcBtnLabel').value.trim(),
+      buttonUrl: $('bcBtnUrl').value.trim(),
+      respectMuted: $('bcRespectMuted').checked
+    };
+    if (!payload.message) return toast('Write a message first.');
+    m3Confirm('Send Telegram broadcast?', 'Deliver this message to all eligible Telegram bot subscribers?', 'Send Broadcast', 'btn-filled').then(function(ok){
+      if (!ok) return;
+      $('bcSubmitBtn').disabled = true;
+      $('bcHint').textContent = 'Sending broadcast...';
+      botApi('broadcast', { method: 'POST', body: payload }).then(function(d){
+        var r = d.result;
+        $('bcHint').textContent = 'Sent: ' + r.sent + '/' + r.attempted + ' · Removed blocked: ' + r.removed + ' · Failed: ' + r.failed;
+        ['bcTitle', 'bcMsg', 'bcBtnLabel', 'bcBtnUrl'].forEach(function(id){ $(id).value = ''; });
+        toast('Broadcast complete!');
+      }).catch(function(err){
+        $('bcHint').textContent = '';
+        handleErr(err, 'Broadcast failed.');
+      }).then(function(){ $('bcSubmitBtn').disabled = false; });
+    });
+  });
+
+  document.querySelectorAll('[data-announce]').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var ch = btn.getAttribute('data-announce');
+      m3Confirm('Announce release?', 'Broadcast cached ' + ch + ' builds & release notes to Telegram?', 'Announce', 'btn-filled').then(function(ok){
+        if (!ok) return;
+        btn.disabled = true;
+        botApi('announce', { method: 'POST', body: { channel: ch } }).then(function(d){
+          toast('Announced ' + d.channel + ' (' + d.result.sent + '/' + d.result.attempted + ' sent)');
+        }).catch(function(err){ handleErr(err, 'Announcement failed.'); }).then(function(){ btn.disabled = false; });
+      });
+    });
+  });
+
+  // ── BUILDS & NOTES ────────────────────────────────────────────────────────
+  function loadBuilds(){
+    return botApi('builds').then(function(d){
+      buildsCache = d.channels || [];
+      renderBuildChannel();
+    }).catch(function(err){
+      if (err.message === 'bot_not_connected' || err.message === 'admin_api_not_configured') {
+        $('buildsList').textContent = '';
+        $('buildsList').appendChild(renderEmpty('i-warn', 'Connect ADMIN_API_SECRET in Vercel to manage builds.'));
+        return;
+      }
+      handleErr(err, 'Could not load builds.');
+    });
+  }
+
+  function renderBuildChannel(){
+    var entry = buildsCache.find(function(c){ return c.channel === activeBuildChannel; });
+    $('buildChanTitle').textContent = entry ? entry.label : activeBuildChannel;
+    $('buildChanSub').textContent = entry && entry.lastAnnouncedTag ? 'Last announced: ' + entry.lastAnnouncedTag : 'Cached files ready for users';
+    $('notesVersion').value = entry && entry.notes ? entry.notes.version : '';
+    $('notesBody').value = entry && entry.notes ? entry.notes.notes : '';
+    $('notesHint').textContent = entry && entry.notes ? 'Updated ' + timeAgo(entry.notes.updatedAt) : '';
+
+    var box = $('buildsList'); box.textContent = '';
+    var list = entry && entry.builds ? entry.builds : [];
+    if (!list.length) {
+      box.appendChild(renderEmpty('i-apps', 'No cached builds for this channel yet.'));
+      return;
+    }
+    list.forEach(function(b){
+      box.appendChild(el('div', { class: 'item-card compact' }, [
+        el('div', { class: 'item-head' }, [
+          el('div', { style: 'min-width:0' }, [
+            el('div', { style: 'font-weight:750', text: b.variant + ' · ' + b.version }),
+            el('div', { class: 'muted', text: [b.fileName, formatBytes(b.fileSize), timeAgo(b.uploadedAt)].filter(Boolean).join(' · ') })
+          ]),
+          el('button', { class: 'btn btn-danger btn-sm', type: 'button', text: 'Delete', onclick: function(){
+            m3Confirm('Delete build?', 'Remove ' + b.variant + ' from ' + activeBuildChannel + '?', 'Delete', 'btn-danger').then(function(ok){
+              if (!ok) return;
+              botApi('builds', { method: 'DELETE', body: { channel: activeBuildChannel, variant: b.variant } }).then(function(){
+                toast('Build deleted'); loadBuilds();
+              }).catch(function(err){ handleErr(err); });
+            });
+          } })
+        ])
+      ]));
+    });
+  }
+
+  $('buildChanSeg').querySelectorAll('.seg-b').forEach(function(b){
+    b.addEventListener('click', function(){
+      $('buildChanSeg').querySelectorAll('.seg-b').forEach(function(x){ x.setAttribute('aria-checked', 'false'); });
+      b.setAttribute('aria-checked', 'true');
+      activeBuildChannel = b.getAttribute('data-ch');
+      renderBuildChannel();
+    });
+  });
+
+  $('clearChannelBtn').addEventListener('click', function(){
+    m3Confirm('Clear entire channel?', 'Delete every cached build in ' + activeBuildChannel + '?', 'Clear All', 'btn-danger').then(function(ok){
+      if (!ok) return;
+      botApi('builds', { method: 'DELETE', body: { channel: activeBuildChannel } }).then(function(d){
+        toast('Cleared ' + d.count + ' build(s)'); loadBuilds();
+      }).catch(function(err){ handleErr(err); });
+    });
+  });
+
+  $('notesForm').addEventListener('submit', function(e){
+    e.preventDefault();
+    var version = $('notesVersion').value.trim();
+    var notes = $('notesBody').value.trim();
+    if (!notes) return toast('Enter release notes first.');
+    $('saveNotesBtn').disabled = true;
+    botApi('notes', { method: 'PUT', body: { channel: activeBuildChannel, version: version, notes: notes } }).then(function(){
+      toast('Release notes saved!');
+      loadBuilds();
+    }).catch(function(err){ handleErr(err); }).then(function(){ $('saveNotesBtn').disabled = false; });
+  });
+
+  // ── WISHES & BIRTHDAYS (moved from /wishes/admin.html) ────────────────────
+  var MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  function prettyDate(mmdd){ var p = String(mmdd || '12-14').split('-'); return MONTHS[+p[0] - 1] + ' ' + (+p[1]); }
+  function pickerDate(mmdd){ return (mmdd === '02-29' ? 2028 : new Date().getFullYear()) + '-' + mmdd; }
+  function bdModeHint(mode, date){
+    var d = prettyDate(date);
+    return ({
+      auto: 'Website celebrates each enabled birthday in the visitor’s local time. Android app uses ' + d + '.',
+      on: 'Website shows today’s birthday or Anshul. Android app celebrates Anshul.',
+      off: 'All birthday celebrations are hidden.'
+    })[mode] || '';
+  }
+
+  function showWishesConfig(c){
+    currentBd = { mode: c.mode || 'auto', date: c.date || '12-14' };
+    $('bdModeSeg').querySelectorAll('.seg-b').forEach(function(b){
+      b.setAttribute('aria-checked', String(b.getAttribute('data-mode') === currentBd.mode));
+    });
+    $('bdDate').value = pickerDate(currentBd.date);
+    $('bdMessage').value = c.bannerMessage || '';
+    $('bdModeHint').textContent = bdModeHint(currentBd.mode, currentBd.date);
+    renderAnnouncements(c.announcements || []);
+
+    var select = $('wallMember');
+    var prev = select.value || 'anshul';
+    select.length = 1;
+    var box = $('bdMembers'); box.textContent = '';
+    (c.members || []).forEach(function(m){
+      select.add(new Option(m.name, m.id));
+      box.appendChild(el('div', { class: 'item-card compact' }, [
+        el('div', { class: 'row-between' }, [
+          el('div', null, [
+            el('div', { style: 'font-weight:750', text: m.name }),
+            el('div', { class: 'muted', text: prettyDate(m.date) + (m.enabled ? '' : ' · Disabled') })
+          ]),
+          el('button', { class: 'btn btn-tonal btn-sm', type: 'button', onclick: function(){
+            editingMember = m.id;
+            $('memberName').value = m.name;
+            $('memberDate').value = pickerDate(m.date);
+            $('memberMessage').value = m.bannerMessage || '';
+            $('memberEnabled').checked = m.enabled;
+            $('saveMemberBtn').textContent = 'Save member';
+            $('cancelMemberBtn').hidden = false;
+            $('memberStatus').textContent = '';
+            $('memberName').focus();
+          } }, [svgIcon('i-edit', 'ic ic-sm'), 'Edit'])
+        ])
+      ]));
+    });
+    select.value = prev;
+    if (!select.value) select.value = 'anshul';
+  }
+
+  function resetMemberForm(){
+    editingMember = '';
+    $('bdMemberForm').reset();
+    $('memberEnabled').checked = true;
+    $('saveMemberBtn').textContent = 'Add member';
+    $('cancelMemberBtn').hidden = true;
+    $('memberStatus').textContent = '';
+  }
+
+  function loadWishesConfig(){
+    return wishesApi('?config=1&admin=1&t=' + Date.now()).then(showWishesConfig).catch(function(){
+      $('bdModeHint').textContent = 'Could not load birthday settings.';
+    });
+  }
+
+  function saveBdConfig(change, okMsg, errEl){
+    return wishesApi('?config=1', { method: 'PUT', body: change }).then(function(c){
+      showWishesConfig(c);
+      if (okMsg) toast(okMsg);
+      if (errEl) errEl.textContent = okMsg || '';
+    }).catch(function(err){
+      if (errEl) errEl.textContent = ERR_TEXT[err.message] || 'Could not save changes.';
+      handleErr(err, 'Could not save birthday config.');
+    });
+  }
+
+  $('bdModeSeg').querySelectorAll('.seg-b').forEach(function(b){
+    b.addEventListener('click', function(){
+      saveBdConfig({ mode: b.getAttribute('data-mode') }, 'Birthday mode updated');
+    });
+  });
+  $('saveBdDateBtn').addEventListener('click', function(){
+    var v = $('bdDate').value;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(v)) { $('bdDateHint').textContent = 'Pick a valid date first.'; return; }
+    saveBdConfig({ date: v.slice(5), bannerMessage: $('bdMessage').value }, 'Birthday date & message saved', $('bdDateHint'));
+  });
+  $('cancelMemberBtn').addEventListener('click', resetMemberForm);
+  $('bdMemberForm').addEventListener('submit', function(e){
+    e.preventDefault();
+    var name = $('memberName').value.trim();
+    if (!name) { $('memberStatus').textContent = 'Enter a member name.'; return; }
+    saveBdConfig({
+      member: {
+        id: editingMember,
+        name: name,
+        bannerMessage: $('memberMessage').value,
+        date: $('memberDate').value.slice(-5),
+        enabled: $('memberEnabled').checked
+      }
+    }, 'Saved birthday for ' + name, $('memberStatus')).then(resetMemberForm);
+  });
+
+  function loadWishes(){
+    $('wishStatus').textContent = 'Loading wishes...';
+    var member = $('wallMember').value || 'anshul';
+    return wishesApi('?admin=1&member=' + encodeURIComponent(member)).then(function(d){
+      if (member === ($('wallMember').value || 'anshul')) renderWishesList(d);
+    }).catch(function(err){
+      handleErr(err, 'Could not load wishes.');
+      $('wishStatus').textContent = 'Could not load wishes.';
+    });
+  }
+  $('wallMember').addEventListener('change', loadWishes);
+
+  function renderWishesList(d){
+    var box = $('wishList'); box.textContent = '';
+    var list = d.wishes || [];
+    var n = d.count || list.length;
+    $('wishStatus').textContent = n + (n === 1 ? ' visible wish' : ' visible wishes') + ' · Deleting is permanent';
+    if (!list.length) {
+      box.appendChild(renderEmpty('i-cake', 'No wishes posted yet.'));
+      return;
+    }
+    list.forEach(function(w){
+      box.appendChild(el('div', { class: 'item-card compact' }, [
+        el('div', { class: 'item-head' }, [
+          el('div', { style: 'min-width:0' }, [
+            el('div', { style: 'font-weight:750', text: w.name }),
+            el('div', { class: 'muted', text: (w.platform === 'android' ? 'Android app' : 'Website') + ' · ' + new Date(w.createdAt).toLocaleString() })
+          ]),
+          el('button', { class: 'btn btn-danger btn-sm', type: 'button', text: 'Delete', onclick: function(){
+            m3Confirm('Delete wish?', 'Permanently delete this wish from the public wall?', 'Delete', 'btn-danger').then(function(ok){
+              if (!ok) return;
+              wishesApi('?id=' + encodeURIComponent(w.id), { method: 'DELETE' }).then(function(){
+                toast('Wish deleted'); loadWishes();
+              }).catch(function(err){ handleErr(err, 'Could not delete wish.'); });
+            });
+          } })
+        ]),
+        el('p', { class: 'item-msg', text: w.message })
+      ]));
+    });
+  }
+
+  try { sessionStorage.removeItem('wishes-admin-key'); } catch(e) {}
+  $('pw').focus();
+})();
+</script>
+</body>
+</html>

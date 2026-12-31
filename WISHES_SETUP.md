@@ -12,7 +12,9 @@ Wishes from the Android app's December 14th popup land on the same wall.
 | `birthday/birthday.js` | Decides whether birthday mode is on and builds the section (loaded by `index.html`) |
 | `birthday/birthday.css` | Styles for the birthday section, loaded only when it's on |
 | `api/wishes.js` | Vercel function: wishes list/add/delete and the birthday mode setting |
-| `wishes/admin.html` | Password-protected admin page: birthday mode switch + delete wishes |
+| `wishes/admin.html` | Redirects to the unified Material 3 Admin Dashboard (`/admin/#wishes`) |
+| `admin/index.html` | Unified Material 3 Admin Dashboard (bot feedback, users, bans, beta, builds, broadcasts & wishes) |
+| `api/bot-admin.js` | Vercel server-side proxy forwarding authenticated admin calls to the Telegram Bot Worker |
 | `wishes/index.html` | Full wishes wall for the selected birthday, newest first |
 
 `index.html` only has one added line: `<script src="/birthday/birthday.js" defer></script>`.
@@ -21,9 +23,11 @@ No build step or npm dependency is needed.
 ## Local development
 
 Set only `WISHES_ADMIN_PASSWORD` in `.env.local` and run `npm run dev` with Node 20.6+
-from the project root. Open http://127.0.0.1:3000/wishes/admin.html and enter that password.
+from the project root. Open http://127.0.0.1:3000/admin/ and enter that password.
 Restart the server after changing it. Local wishes and settings persist in
 `.pixelmusic-wishes-local.json` in your home folder, separate from hosted data.
+
+To test live bot controls locally too, also set `ADMIN_API_SECRET` (and optionally `BOT_WORKER_URL`) in `.env.local`.
 
 ## One-time setup in Vercel
 
@@ -33,7 +37,14 @@ Restart the server after changing it. Local wishes and settings persist in
    page password. Mark it *Sensitive*. Never commit it to this (public) repo.
 3. Redeploy. `https://www.pixelmusic.me/api/wishes` should return `{"count":0,"wishes":[]}`.
 
-## Admin page: `https://www.pixelmusic.me/wishes/admin.html`
+## Admin dashboard: `https://www.pixelmusic.me/admin/`
+
+(`/wishes/admin.html` now redirects straight to `/admin/#wishes`.)
+
+To connect the **Bot Admin** tabs (Overview, Feedback, Users, Beta & Bans, Broadcasts, Builds) on Vercel:
+1. Set `ADMIN_API_SECRET` on the Cloudflare Worker: `npx wrangler secret put ADMIN_API_SECRET`
+2. Add the same `ADMIN_API_SECRET` as a **Sensitive** Environment Variable in Vercel (and optionally `BOT_WORKER_URL`).
+3. Redeploy Vercel. Wishes and App Announcements continue to work even before `ADMIN_API_SECRET` is configured.
 
 Shows only a password box until the server accepts the password (kept in memory only;
 reloading or **Lock** signs out). 10 wrong passwords from one IP lock that IP out for an hour.
