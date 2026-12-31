@@ -211,8 +211,11 @@ html[data-theme="dark"] .tag.beta{background:#4a2578;color:#e8def8}
 .seg-btn[aria-pressed="true"]:hover{border-radius:14px}
 .seg-t{font-weight:750;font-size:var(--fs-body);line-height:1.2;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .dl-card .seg{grid-template-columns:repeat(2,minmax(0,1fr))}
+.dl-card .seg.seg-3{grid-template-columns:repeat(3,minmax(0,1fr))}
 .dl-card .seg-btn{padding:7px 8px}
 .seg-s{font-size:var(--fs-micro);opacity:.75;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.dl-builds-wrap{display:flex;flex-direction:column;gap:8px;position:relative;z-index:1}
+.seg-btn[hidden]{display:none}
 /* main download button with version + build code */
 .dl-main{flex-wrap:wrap;row-gap:0;line-height:1.15;padding-top:12px;padding-bottom:12px}
 .dl-main-t{font-weight:800}
@@ -242,7 +245,7 @@ html[data-theme="dark"] .dl-main-c{background:rgba(255,255,255,.18)}
 .stat b{font-size:1.02rem}
 .stat .ico{width:32px;height:32px;flex:none}
 }
-@media (max-width:520px){.dl-card .seg{grid-template-columns:repeat(2,minmax(0,1fr))}.seg-btn{padding:7px 4px}.seg-t{font-size:var(--fs-small)}.seg-s{display:none}}
+@media (max-width:520px){.dl-card .seg{grid-template-columns:repeat(2,minmax(0,1fr))}.dl-card .seg.seg-3{grid-template-columns:repeat(3,minmax(0,1fr))}.seg-btn{padding:7px 4px}.seg-t{font-size:var(--fs-small)}.seg-s{display:none}}
 .btn.dis{opacity:.55;cursor:not-allowed;border-style:dashed}
 .btn.dis:hover{border-radius:999px}
 .steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
@@ -379,14 +382,19 @@ td:nth-child(3){grid-column:1/-1;color:var(--on-sv);font-size:.97rem;line-height
 </article>
 <article class="dl-card a-blue" id="dl-windows" aria-labelledby="dl-h-windows">
 <span class="ico a-blue" aria-hidden="true"><svg class="blob" focusable="false"><use href="#sh-flower"/></svg><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-widgets"/></svg></span>
-<div class="dl-top"><h3 id="dl-h-windows">Download for Windows</h3><span class="tag beta" id="dl-win-tag">Beta</span></div>
-<p id="dl-win-desc">Desktop beta — fetching the latest release from GitHub…</p>
+<div class="dl-top"><h3 id="dl-h-windows">Download for Desktop</h3><span class="tag live" id="dl-win-tag">Latest</span></div>
+<p id="dl-win-desc">Windows, Linux and macOS builds — fetching the latest release from GitHub…</p>
 <dl class="dl-meta">
 <dt>Version</dt><dd><b id="dl-win-ver">…</b></dd>
 <dt>Size</dt><dd><b id="dl-win-size">…</b></dd>
+<dt>Platform</dt><dd id="dl-win-plat">Windows · Linux · macOS</dd>
 </dl>
-<a class="btn filled dl-main" id="dl-win-btn" href="https://github.com/Rajat-Solankii/PixelMusic/releases" data-track-dl><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-download"/></svg><span class="dl-main-t" id="dl-win-btn-label">Download for Windows</span></a>
-<p class="dl-alt" id="dl-win-file-line">Setup · <a href="https://github.com/Rajat-Solankii/PixelMusic/releases">All releases →</a></p>
+<div class="dl-builds-wrap">
+<div class="seg seg-3" id="dl-desk-os" role="group" aria-label="Choose a desktop operating system"><button class="seg-btn" type="button" data-os="windows" aria-pressed="true"><span class="seg-t">Windows</span><span class="seg-s">10 / 11</span></button><button class="seg-btn" type="button" data-os="linux" aria-pressed="false"><span class="seg-t">Linux</span><span class="seg-s">AppImage / tar</span></button><button class="seg-btn" type="button" data-os="macos" aria-pressed="false"><span class="seg-t">macOS</span><span class="seg-s">Silicon / Intel</span></button></div>
+<div class="seg" id="dl-desk-builds" role="group" aria-label="Choose a desktop build"></div>
+</div>
+<a class="btn filled dl-main" id="dl-win-btn" href="https://github.com/Rajat-Solankii/PixelMusic/releases" data-track-dl><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-download"/></svg><span class="dl-main-t" id="dl-win-btn-label">Download for Desktop</span></a>
+<p class="dl-alt" id="dl-win-file-line">Windows, Linux &amp; macOS · <a href="https://github.com/Rajat-Solankii/PixelMusic/releases">All releases →</a></p>
 <div class="dl-preview">
 <div class="dl-preview-frame">
 <img src="assets/site/s-desktop.webp" alt="PixelMusic Desktop app preview" loading="lazy" decoding="async">
@@ -646,47 +654,150 @@ var loadStats=function(){
   });
  });
 };
-/* ---- Desktop (Windows) release from Rajat-Solankii/PixelMusic ---- */
+/* ---- Desktop (Windows, Linux, macOS) release from Rajat-Solankii/PixelMusic ---- */
 var DESKTOP_REPO='Rajat-Solankii/PixelMusic';
-(function loadDesktop(){
- gh('/repos/'+DESKTOP_REPO+'/releases?per_page=10').then(function(r){
-  var rels=r.d;if(!rels||!rels.length)return;
-  // pick latest release (pre-release or stable)
-  var rel=rels[0];
-  var tag=rel.tag_name;
-  var isPrerelease=rel.prerelease;
-  // find .exe or .msi setup asset for Windows
-  var setup=null;
-  (rel.assets||[]).forEach(function(a){
-   var n=a.name.toLowerCase();
-   if(!setup&&(n.indexOf('.exe')!==-1||n.indexOf('.msi')!==-1))setup=a;
-  });
-  // update tag badge
+var DESKTOP_OS_INFO={
+ windows:{label:'Windows',platform:'Windows 10 / 11 (x64)',
+  desc:function(pre){return pre?'Desktop beta build for Windows (installer or portable zip).':'Desktop release for Windows — installer or portable zip.';}},
+ linux:{label:'Linux',platform:'Linux (x86_64 / ARM64)',
+  desc:function(pre){return pre?'Desktop beta build for Linux (AppImage or tar.gz).':'Desktop release for Linux — AppImage or tar.gz.';}},
+ macos:{label:'macOS',platform:'macOS (Apple Silicon / Intel)',
+  desc:function(pre){return pre?'Desktop beta build for macOS (Apple Silicon or Intel DMG).':'Desktop release for macOS — Apple Silicon or Intel DMG.';}}
+};
+var DESKTOP_BUILDS={
+ windows:[
+  {id:'win-setup',t:'Installer',s:'Setup .exe',match:function(n){return n.indexOf('setup.exe')!==-1||n.indexOf('.msi')!==-1}},
+  {id:'win-portable',t:'Portable',s:'x64 .zip',match:function(n){return n.indexOf('portable')!==-1&&n.indexOf('.zip')!==-1}}
+ ],
+ linux:[
+  {id:'lin-app-x64',t:'AppImage x64',s:'most PCs',match:function(n){return n.indexOf('.appimage')!==-1&&n.indexOf('aarch64')===-1&&n.indexOf('arm64')===-1}},
+  {id:'lin-app-arm',t:'AppImage ARM',s:'aarch64',match:function(n){return n.indexOf('.appimage')!==-1&&(n.indexOf('aarch64')!==-1||n.indexOf('arm64')!==-1)}},
+  {id:'lin-tar-x64',t:'tar.gz x64',s:'portable',match:function(n){return n.indexOf('.tar.gz')!==-1&&n.indexOf('aarch64')===-1&&n.indexOf('arm64')===-1}},
+  {id:'lin-tar-arm',t:'tar.gz ARM',s:'aarch64',match:function(n){return n.indexOf('.tar.gz')!==-1&&(n.indexOf('aarch64')!==-1||n.indexOf('arm64')!==-1)}}
+ ],
+ macos:[
+  {id:'mac-arm',t:'Apple Silicon',s:'arm64 .dmg',match:function(n){return n.indexOf('.dmg')!==-1&&(n.indexOf('arm64')!==-1||n.indexOf('aarch64')!==-1)}},
+  {id:'mac-x64',t:'Intel',s:'x86_64 .dmg',match:function(n){return n.indexOf('.dmg')!==-1&&(n.indexOf('x86_64')!==-1||n.indexOf('amd64')!==-1||n.indexOf('intel')!==-1)}}
+ ]
+};
+function detectDesktopOs(){
+ var p=((navigator.userAgentData&&navigator.userAgentData.platform)||navigator.platform||'')+' '+(navigator.userAgent||'');
+ p=p.toLowerCase();
+ if(p.indexOf('mac')!==-1)return 'macos';
+ if(p.indexOf('linux')!==-1&&p.indexOf('android')===-1)return 'linux';
+ return 'windows';
+}
+var deskState={tag:null,releaseUrl:'https://github.com/'+DESKTOP_REPO+'/releases',checksumUrl:null,isPrerelease:false,assets:{},os:detectDesktopOs(),build:null};
+function desktopSelected(){
+ var defs=DESKTOP_BUILDS[deskState.os]||[];
+ if(deskState.build&&deskState.assets[deskState.build])return deskState.assets[deskState.build];
+ for(var i=0;i<defs.length;i++)if(deskState.assets[defs[i].id])return deskState.assets[defs[i].id];
+ return null;
+}
+function paintDesktopFileLine(a){
+ var fl=$('dl-win-file-line');if(!fl)return;
+ fl.textContent='';
+ if(a){
+  fl.appendChild(document.createTextNode(a.name+' · '+mb(a.size)+' · '+plural(a.download_count||0)+' · '));
+ } else {
+  fl.appendChild(document.createTextNode((DESKTOP_OS_INFO[deskState.os]||DESKTOP_OS_INFO.windows).label+' · '));
+ }
+ if(deskState.checksumUrl){
+  var cs=document.createElement('a');cs.href=deskState.checksumUrl;cs.textContent='SHA256';
+  fl.appendChild(cs);fl.appendChild(document.createTextNode(' · '));
+ }
+ var all=document.createElement('a');all.href='https://github.com/'+DESKTOP_REPO+'/releases';all.textContent='All releases \u2192';
+ fl.appendChild(all);
+}
+function paintDesktopBuilds(){
+ var box=$('dl-desk-builds');if(!box)return;
+ box.textContent='';
+ var defs=DESKTOP_BUILDS[deskState.os]||[];
+ var hasAny=false;
+ defs.forEach(function(def){if(deskState.assets[def.id])hasAny=true});
+ var cur=desktopSelected();
+ defs.forEach(function(def){
+  var b=document.createElement('button');
+  b.className='seg-btn';b.type='button';b.dataset.build=def.id;
+  var avail=!hasAny||!!deskState.assets[def.id];
+  b.hidden=!avail;
+  var pressed=cur?deskState.assets[def.id]===cur:def===defs[0];
+  b.setAttribute('aria-pressed',pressed?'true':'false');
+  var t=document.createElement('span');t.className='seg-t';t.textContent=def.t;
+  var s=document.createElement('span');s.className='seg-s';s.textContent=def.s;
+  b.appendChild(t);b.appendChild(s);
+  box.appendChild(b);
+ });
+}
+function paintDesktop(){
+ var info=DESKTOP_OS_INFO[deskState.os]||DESKTOP_OS_INFO.windows;
+ var osSeg=$('dl-desk-os');
+ if(osSeg)[].forEach.call(osSeg.querySelectorAll('.seg-btn'),function(b){
+  b.setAttribute('aria-pressed',b.dataset.os===deskState.os?'true':'false');
+ });
+ paintDesktopBuilds();
+ txt('dl-win-plat',info.platform);
+ var desc=$('dl-win-desc');
+ if(desc)desc.textContent=info.desc(deskState.isPrerelease);
+ var btn=$('dl-win-btn');
+ var a=desktopSelected();
+ if(deskState.tag){
   var tagEl=$('dl-win-tag');
-  if(tagEl){tagEl.textContent=isPrerelease?'Beta':'Latest';tagEl.className='tag '+(isPrerelease?'beta':'live')}
-  // update version
-  txt('dl-win-ver',tag);
-  // update description
-  var desc=$('dl-win-desc');
-  if(desc)desc.textContent=isPrerelease
-   ?'Desktop beta build for Windows. Download and try the latest features.'
-   :'Desktop release for Windows, ready to install.';
-  if(setup){
-   txt('dl-win-size',mb(setup.size));
-   txt('dl-win-btn-label','Download '+tag);
-   var btn=$('dl-win-btn');
-   if(btn)btn.href=setup.browser_download_url;
-   var fl=$('dl-win-file-line');
-   if(fl)fl.innerHTML=setup.name+' · '+mb(setup.size)+' · <a href="https://github.com/'+DESKTOP_REPO+'/releases">All releases \u2192</a>';
-  } else {
-   // no .exe/.msi found — link to the release page
-   txt('dl-win-size','see release page');
-   txt('dl-win-btn-label','Download '+tag);
-   var btn2=$('dl-win-btn');
-   if(btn2)btn2.href=rel.html_url;
+  if(tagEl){tagEl.textContent=deskState.isPrerelease?'Beta':'Latest';tagEl.className='tag '+(deskState.isPrerelease?'beta':'live')}
+  txt('dl-win-ver',deskState.tag);
+  txt('dl-win-btn-label','Download '+deskState.tag+' · '+info.label);
+ } else {
+  txt('dl-win-btn-label','Download for '+info.label);
+ }
+ if(a){
+  txt('dl-win-size',mb(a.size));
+  if(btn){btn.href=a.browser_download_url;btn.classList.remove('pop');void btn.offsetWidth;btn.classList.add('pop')}
+ } else {
+  txt('dl-win-size',deskState.tag?'see release page':'…');
+  if(btn)btn.href=deskState.releaseUrl;
+ }
+ paintDesktopFileLine(a);
+}
+(function loadDesktop(){
+ paintDesktop();
+ var osSeg=$('dl-desk-os');
+ if(osSeg)osSeg.addEventListener('click',function(e){
+  var b=e.target.closest&&e.target.closest('.seg-btn');if(!b||!b.dataset.os)return;
+  deskState.os=b.dataset.os;deskState.build=null;paintDesktop();
+ });
+ var bSeg=$('dl-desk-builds');
+ if(bSeg)bSeg.addEventListener('click',function(e){
+  var b=e.target.closest&&e.target.closest('.seg-btn');if(!b||!b.dataset.build)return;
+  deskState.build=b.dataset.build;paintDesktop();
+ });
+ gh('/repos/'+DESKTOP_REPO+'/releases?per_page=10').then(function(r){
+  var rels=(r.d||[]).filter(function(x){return !x.draft});
+  if(!rels.length)return;
+  var rel=rels.filter(function(x){return !x.prerelease})[0]||rels[0];
+  deskState.tag=rel.tag_name;
+  deskState.releaseUrl=rel.html_url;
+  deskState.isPrerelease=!!rel.prerelease;
+  deskState.assets={};
+  deskState.checksumUrl=null;
+  (rel.assets||[]).forEach(function(a){
+   var n=(a.name||'').toLowerCase();
+   if(n==='sha256sums.txt'){deskState.checksumUrl=a.browser_download_url;return}
+   Object.keys(DESKTOP_BUILDS).forEach(function(os){
+    DESKTOP_BUILDS[os].forEach(function(def){
+     if(!deskState.assets[def.id]&&def.match(n))deskState.assets[def.id]=a;
+    });
+   });
+  });
+  // keep user's detected OS if it has a build; otherwise fall back to the first OS that has one
+  if(!desktopSelected()){
+   var order=['windows','linux','macos'];
+   for(var i=0;i<order.length;i++){
+    var defs=DESKTOP_BUILDS[order[i]];
+    if(defs.some(function(d){return !!deskState.assets[d.id]})){deskState.os=order[i];break}
+   }
   }
+  paintDesktop();
  }).catch(function(){
-  // API failed — keep the static link to releases page
   txt('dl-win-ver','see releases');
   txt('dl-win-size','—');
   var desc2=$('dl-win-desc');
