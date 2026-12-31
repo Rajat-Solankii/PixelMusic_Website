@@ -406,10 +406,11 @@ html[data-theme="dark"] .banner-warn code{background:rgba(255,255,255,.12)}
 /* User Identity Block: Display Name on top, copyable @handle below */
 .uid-wrap{display:flex;align-items:flex-start;gap:12px;min-width:0;flex:1 1 auto}
 .avatar{
-  width:42px;height:42px;border-radius:16px;flex:0 0 auto;
+  width:42px;height:42px;border-radius:16px;flex:0 0 auto;position:relative;overflow:hidden;
   display:grid;place-items:center;font-size:.94rem;font-weight:600;
   background:var(--pc);color:var(--on-pc);text-transform:uppercase;
 }
+.avatar-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 .avatar.err{background:var(--err-c);color:var(--on-err-c)}
 .avatar.ok{background:var(--ok-c);color:var(--on-ok-c)}
 .avatar.ter{background:var(--ter-c);color:var(--on-ter-c)}
@@ -1230,10 +1231,112 @@ html[data-theme="dark"] .banner-warn code{background:rgba(255,255,255,.12)}
    * - Display name on top (bold)
    * - Below it: clickable 1-tap copyable Telegram @handle pill (+ copyable ID chip)
    */
+  var avatarCache = {};
+  var avatarInflight = {};
+  var avatarQueue = [];
+  var avatarActive = 0;
+
+  function clearAvatarCache(){
+    Object.keys(avatarCache).forEach(function(k){
+      if (avatarCache[k] && avatarCache[k].indexOf('blob:') === 0) {
+        try { URL.revokeObjectURL(avatarCache[k]); } catch(e) {}
+      }
+    });
+    avatarCache = {};
+    avatarInflight = {};
+    avatarQueue = [];
+  }
+
+  function applyAvatarUrl(node, url){
+    if (!node || !url || url === 'none') return;
+    if (node.querySelector('img')) return;
+    var img = document.createElement('img');
+    img.className = 'avatar-img';
+    img.alt = '';
+    img.decoding = 'async';
+    img.src = url;
+    img.onerror = function(){ img.remove(); };
+    node.appendChild(img);
+  }
+
+  function drainAvatarQueue(){
+    while (avatarActive < 4 && avatarQueue.length) {
+      var task = avatarQueue.shift();
+      avatarActive++;
+      task().finally(function(){
+        avatarActive--;
+        drainAvatarQueue();
+      });
+    }
+  }
+
+  function fetchAvatar(userId){
+    var key = String(userId);
+    if (avatarCache[key]) return Promise.resolve(avatarCache[key]);
+    if (avatarInflight[key]) return avatarInflight[key];
+    var p = new Promise(function(resolve){
+      avatarQueue.push(function(){
+        if (!password) { resolve('none'); return Promise.resolve(); }
+        return fetch('/api/bot-admin?path=avatar&userId=' + encodeURIComponent(key), {
+          headers: { Authorization: 'Bearer ' + password }
+        }).then(function(r){
+          if (r.status === 200) {
+            return r.blob().then(function(b){
+              if (!b || !b.size || !password) return 'none';
+              var url = URL.createObjectURL(b);
+              avatarCache[key] = url;
+              return url;
+            });
+          }
+          avatarCache[key] = 'none';
+          return 'none';
+        }).catch(function(){
+          return 'none';
+        }).then(function(res){
+          delete avatarInflight[key];
+          resolve(res);
+        });
+      });
+      drainAvatarQueue();
+    });
+    avatarInflight[key] = p;
+    return p;
+  }
+
+  var avatarObserver = typeof IntersectionObserver !== 'undefined'
+    ? new IntersectionObserver(function(entries){
+        entries.forEach(function(entry){
+          if (!entry.isIntersecting) return;
+          var node = entry.target;
+          avatarObserver.unobserve(node);
+          var uid = node.getAttribute('data-avatar-uid');
+          if (!uid || !botConnected) return;
+          fetchAvatar(uid).then(function(url){
+            if (node.isConnected) applyAvatarUrl(node, url);
+          });
+        });
+      }, { rootMargin: '120px' })
+    : null;
+
   function renderIdentity(info, avatarVariant){
     var handle = cleanHandle(info.username);
     var name = cleanDisplayName(info.firstName || info.userName || info.name, handle, info.userId);
     var av = el('div', { class: 'avatar' + (avatarVariant ? ' ' + avatarVariant : ''), text: initials(name) });
+    if (info.userId && botConnected) {
+      var cached = avatarCache[String(info.userId)];
+      if (cached && cached !== 'none') {
+        applyAvatarUrl(av, cached);
+      } else if (cached !== 'none') {
+        av.setAttribute('data-avatar-uid', String(info.userId));
+        if (avatarObserver) {
+          avatarObserver.observe(av);
+        } else {
+          fetchAvatar(info.userId).then(function(url){
+            if (av.isConnected) applyAvatarUrl(av, url);
+          });
+        }
+      }
+    }
     var subChildren = [];
     if (handle) {
       var fullHandle = '@' + handle;
@@ -1493,6 +1596,7 @@ html[data-theme="dark"] .banner-warn code{background:rgba(255,255,255,.12)}
   // Auth
   function lock(msg){
     password = '';
+    clearAvatarCache();
     clearInterval(feedbackTimer);
     feedbackTimer = null;
     $('app').hidden = true;

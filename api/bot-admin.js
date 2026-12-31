@@ -52,6 +52,7 @@ const ALLOWED_ROUTES = new Set([
   "PUT notes",
   "POST broadcast",
   "POST announce",
+  "GET avatar",
 ]);
 
 const localStore =
@@ -167,7 +168,7 @@ module.exports = async function handler(req, res) {
       method: req.method,
       headers: {
         "X-Admin-Secret": BOT_ADMIN_SECRET,
-        Accept: "application/json",
+        Accept: route === "avatar" ? "image/*" : "application/json",
       },
     };
 
@@ -180,6 +181,21 @@ module.exports = async function handler(req, res) {
     }
 
     const upstream = await fetch(upstreamUrl.toString(), fetchOpts);
+    if (route === "avatar") {
+      if (upstream.status === 204) {
+        res.statusCode = 204;
+        res.setHeader("Cache-Control", "private, max-age=3600");
+        return res.end();
+      }
+      if (upstream.ok) {
+        const buf = Buffer.from(await upstream.arrayBuffer());
+        const ct = upstream.headers.get("content-type") || "image/jpeg";
+        res.statusCode = 200;
+        res.setHeader("Content-Type", ct.startsWith("image/") ? ct : "image/jpeg");
+        res.setHeader("Cache-Control", "private, max-age=86400");
+        return res.end(buf);
+      }
+    }
     const data = await upstream.json().catch(() => ({ ok: false, error: "upstream_invalid" }));
     return send(res, upstream.status, data);
   } catch (err) {
